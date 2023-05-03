@@ -1,0 +1,36 @@
+<table id="item_datatable" class="table table-striped table-responsive">
+    <thead>
+        <tr>
+            <th style="text-align:center;">ID</th>
+            <th style="text-align:center;">ITEM CODE</th>
+            <th style="text-align:center;">ITEM DESCRIPTION</th>
+            <th style="text-align:center;">BRAND</th>
+            <th style="text-align:center;">POSITION</th>
+            <th style="text-align:center;">QTY</th>
+            <th style="text-align:center;">PRICE</th>
+            <th style="text-align:center;">BIN LOCATION</th>
+            <th style="text-align:center;">MODE</th>
+        </tr>
+    </thead>
+    <tbody>
+        <?php
+            if($list > 0){
+                foreach($list as $row){
+        ?>
+        <tr>
+            <td><?php echo $row['id'];?></td>
+            <td><?php echo $row['item_code'];?></td>
+            <td><?php echo $row['item_description'];?></td>
+            <td><?php echo $row['brand'];?></td>
+            <td><?php echo $row['position'];?></td>
+            <td class="text-center view_stock_card pointer" style="text-decoration:underline;color:blue;" data-id="<?php echo $row['id'];?>" data-name="<?php echo $row['item_description'];?>" data-qty="<?php echo $row['qty'];?>" data-mode="<?php echo $row['mode'];?>"><?php echo $row['qty'];?></td>
+            <td class="text-right"><?php echo number_format($row['unit_price'],2);?></td>
+            <td><?php echo $row['bin_location'];?></td>
+            <td><?php echo $row['mode'];?></td>
+        </tr>
+        <?php
+                }
+            }
+        ?>
+    </tbody>
+</table>

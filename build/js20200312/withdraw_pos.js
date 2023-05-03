@@ -1,0 +1,85 @@
+$(document).ready(function(){
+	$.post(base_url+'withdraw/get_all_withdraw_pos',function(response){
+        if(response > '1'){
+            $('#pos_table').html(response).promise().done(function(){
+                $('.pos_list_table').DataTable({keys:true,"order":[[1,'desc']]});
+            });
+        }
+    });
+	
+	$('#qr-item-selection').focus();
+
+	$('#qr-item-selection').on({
+	    keydown: function() { typed_into = true; },
+	    change: function() {
+	    	$(this).select();
+	        if (typed_into) {
+	        	var temp = $('#qr-item-selection').val();
+	        	var tmp = temp.split('_');
+	 
+	        	$.getJSON(base_url+'withdraw/get_item_code_pos_enter',{temp:temp},function(json){
+	        		if(json != null){
+		        		var item_id = json['id'];
+		        		var item_name = json['item_description'];
+		        		var price = json['selling_price'];
+		        		var qty = $('#qty').val();
+		        		var total_price = json['selling_price'] * qty;
+		        		var date_generated = tmp[1];
+		        		var location_id = tmp[2];
+		        		var bin_location = tmp[3];
+
+		        		$post = {
+		        			remarks : $('#remarks').val(),
+		        			item_id : item_id,
+		        			item_name : item_name,
+		        			price : price,
+		        			qty : qty,
+		        			total_price : total_price,
+		        			date_generated : date_generated,
+		        			location_id : location_id,
+		        			bin_location : bin_location
+		        		}
+
+		        		$.fancybox.showLoading();
+				    	$.post(base_url+'withdraw/save_pos',$post,function(response){
+				    		if($.trim(response) == '1'){
+				                $.fancybox.hideLoading();
+				                $.post(base_url+'withdraw/get_all_withdraw_pos',function(response){
+							        if(response > '1'){
+							            $('#pos_table').html(response).promise().done(function(){
+							                $('.pos_list_table').DataTable({keys:true,"order":[[1,'desc']]});
+							            });
+							        }
+							    });
+				            }
+				    	}).error(function(x,e){ 
+							if(x.status==0){
+								alert('You are offline!!\n Please Check Your Network.');
+							}else if(x.status==404){
+								alert('Requested URL not found.');
+							}else if(x.status==500){
+								alert('Internel Server Error.');
+							}else if(e=='parsererror'){
+								alert('Error.\nParsing JSON Request failed.');
+							}else if(e=='timeout'){
+								alert('Request Time out.');
+							}else{
+								alert('Unknow Error.\n'+x.responseText);
+							}
+						});
+					}else{
+						alert('Insufficient Qty!');
+					}
+
+	        		$('#qr-item-selection').focus().val('');
+	        	});
+	        	
+	            //typed_into = false;
+	        }
+	    }
+	});
+
+	$('#qr-item-selection').on('click',function(){
+		$('#qr-item-selection').select().val('');
+	});
+});

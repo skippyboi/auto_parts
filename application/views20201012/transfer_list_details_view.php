@@ -1,0 +1,109 @@
+<div class="row">
+    <div class="col-md-12">
+        <div class="x_panel">
+            <div class="x_title">
+            </div>
+            <div class="x_content">
+                <section class="content invoice">
+                <!-- title row -->
+                  	<div class="row">
+                        <div class="col-xs-12 invoice-header">
+                          	<h1>
+                                <i class="fa fa-globe"></i> Transfer
+                                <small class="pull-right">Date: <?php echo date('m/d/Y',strtotime($list_main['trans_date']));?></small>
+                            </h1>
+                        </div>
+                        <!-- /.col -->
+                    </div>
+                    <!-- info row -->
+                    <div class="row invoice-info">
+                        <div class="col-sm-4 invoice-col">
+                          	From:
+                          	<address>
+                                <strong><?php echo $list_main['branch_name_from'];?></strong>
+                                <br><?php echo $list_main['branch_address_from'];?>
+                            </address>
+                            <br>
+                            To
+                            <address>
+                                <strong><?php echo $list_main['branch_name_to'];?></strong>
+                                <br><?php echo $list_main['branch_address_to'];?>
+                            </address>
+                            <br>
+                            <b>PARTICULARS:</b> <?php echo $list_main['particulars'];?>
+                            <br>
+                            <b>REQUESTED BY:</b> <?php echo $list_main['requested_by'];?>
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-sm-4 invoice-col">
+                          
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-sm-4 invoice-col">
+                          <b>TRANSFER NO: <?php echo $list_main['trans_no'];?></b>
+                          <br>
+                          <br>
+                          <b>REFERENCE NO:</b> <?php echo $list_main['reference_no'];?>
+                          <!-- <br>
+                          <b>TOTAL AMOUNT:</b> <?php echo number_format(round($list_main['total_amount'],2),2);?> -->
+                        </div>
+                        <!-- /.col -->
+                    </div>
+                    <!-- /.row -->
+
+                    <div class="ln-solid"></div>
+
+                    <!-- Table row -->
+                    <div class="row">
+                        <div class="col-xs-12 table">
+                          	<table class="table table-striped table-responsive">
+                            	<thead>
+                              		<tr>
+                                		<th style="text-align:center;">ITEM NAME</th>
+                                		<th style="text-align:center;">QUANTITY</th>
+                                		<!-- <th style="text-align:center;">PRICE</th>
+                                		<th style="text-align:center;">DISCOUNT</th>
+                                		<th style="text-align:center;">AMOUNT</th> -->
+                              		</tr>
+                            	</thead>
+                            	<tbody>
+                              		<?php
+                              			$total_amount = 0.00;
+                              			if($list_detail > 0){
+                              				foreach($list_detail as $row){
+                              					/*$total_amount += $row['total_price'];*/
+                              		?>
+                              		<tr>
+                              			<td><?php echo $row['item_name'];?></td>
+                              			<td style="text-align:center;"><?php echo $row['qty'];?></td>
+                              			<!-- <td style="text-align:right;"><?php echo number_format(round($row['price'],2),2);?></td>
+                              			<td style="text-align:right;"><?php echo number_format(round($row['discount_amount'],2),2);?></td>
+                              			<td style="text-align:right;"><?php echo number_format(round($row['total_price'],2),2);?></td> -->
+                              		</tr>
+                              		<?php
+                              				}
+                              			}else{
+                              		?>
+                              		<tr>
+                              			<td colspan="2" style="text-align:center;"><strong>No Data Available!</strong></td>
+                              		</tr>
+                              		<?php
+                              			}
+                              		?>
+                            	</tbody>
+                              <!-- <tfoot>
+                                  <tr>
+                                    <td colspan="2" style="text-align:right;"><strong>TOTAL AMOUNT:</strong></td>
+                                    <td style="text-align:right;"><strong><?php echo number_format(round($total_amount,2),2);?></strong></td>
+                                  </tr>
+                              </tfoot> -->
+                          	</table>
+                        </div>
+                        <!-- /.col -->
+                    </div>
+                    <!-- /.row -->
+                </section>
+            </div>
+        </div>
+    </div>
+</div>

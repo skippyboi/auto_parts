@@ -1,0 +1,98 @@
+/* ======================== INVENTORY PRINT CUSTOM CSS ======================= */
+.error { 
+	font-style: italic;
+	color: #ff0000;
+}
+.required { 
+	color: #ff0000;
+}
+.pointer { 
+	cursor: pointer;
+}
+.text-left { 
+	text-align: left !important;
+}
+.text-right { 
+	text-align: right !important;
+}
+.text-center { 
+	text-align: center !important;
+}
+.x_panel .x_content { 
+	min-height:1000px;
+}
+.col-left { 
+	float: left !important;
+}
+.col-right { 
+	float: right !important;
+}
+.col-centered { 
+	float: none !important;
+	margin: 0 auto !important;
+}
+.clear { 
+	clear: both !important;
+}
+
+/* =============== STATUSES =============== */
+.status-label { 
+	border-radius: 10px;
+    color: #fff;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 5px 10px;
+}
+
+.status-approved, .status-completed { 
+	background: #50b948 none repeat scroll 0 0;
+}
+
+.status-pending, 
+.status-active { 
+	background: #ffff00 none repeat scroll 0 0;
+	color: #555;
+}
+
+.status-cancelled { 
+	background: #C62A2A none repeat scroll 0 0;
+}
+
+.status-partial { 
+	background: orange none repeat scroll 0 0;
+}
+
+.status-full { 
+	background: #50b948 none repeat scroll 0 0;
+}
+
+
+/* ==================== PRINT CSS ==================== */
+.invoice-header { 
+	margin-bottom: 25px;
+}
+.x_title { 
+	border-bottom: 1px solid #e6e9ed !important;
+}
+.print-label { 
+	color: #000;
+	font-weight: bold;
+	font-size: 14px;
+}
+
+ th { 
+	background-color: #333 !important;
+	color: white !important;
+}
+
+td { 
+	vertical-align: middle;
+}
+
+@media print { 
+	 th.print-th { 
+		background-color: #333 !important;
+        -webkit-print-color-adjust: exact; 
+		color: white !important;
+	}
+}

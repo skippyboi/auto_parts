@@ -1,0 +1,328 @@
+html {
+  font-family: Arial;
+  -webkit-text-size-adjust: 100%;
+      -ms-text-size-adjust: 100%;
+}
+body{
+	font-size: 12px;
+	font-family: "Helvetica Neue",Helvetica,Arial,sans-serif;
+	/*font-family: "Roman",Helvetica,Arial,sans-serif;*/
+}
+
+.wrapper{
+	
+	/*width: 900px;*/
+	margin: 0 auto;
+	height: auto;
+	/*margin-top: 5px;*/
+}
+.container{
+	/*background-color: #f2f2f2!important;*/
+}
+.table_content{
+	margin-top:15px;
+}
+.print_head{
+  /*padding-left: 50px;*/
+  /*text-align: center;*/
+  width: 100%;
+  margin:0 auto;
+  clear: both;
+}
+.p_logo{
+	width: 40%;
+	text-align: right;
+}
+.p_content{
+	width: 50%;
+	
+}
+.p_header{
+	padding-left: 25px;
+	font-size: 11px;
+
+}
+.p_head{
+	width: 50%;
+	float: left;
+}
+.p_title{
+	padding-top: 10px;
+	font-size: 16px;
+	font-weight: bold;
+	padding-left: 10px;
+}
+.p_sold_to{
+	float: left!important;
+	width: 195px;
+
+}
+.sign{
+	float: right!important;
+	border: 1px solid #666!important;
+	padding: 5px 25px 5px 25px!important;
+	font-weight: bold;
+	font-size: 14px;
+}
+.font{
+	font-weight: bold;
+}
+/*.table > thead > tr > th, .table > tbody > tr > th, .table > tfoot > tr > th, .table > thead > tr > td, .table > tbody > tr > td, .table > tfoot > tr > td{
+	padding-top: 5px;
+}*/
+.right{
+	text-align: right;
+	padding-right: 10px;
+}
+.amount{
+	text-align: right;
+	
+}
+
+.border{
+	border:1px solid #333;
+}
+.align_left{
+	text-align: left;
+}
+
+.text-center{
+	text-align: center;
+}
+.border_top{
+	border-top:1px solid #333;
+}
+.border_bottom{
+	border-bottom: 1px solid #333;
+}
+.border_left{
+	border-left: 1px solid #333;
+}
+.border_right{
+	border-right: 1px solid #333;
+}
+.padding{
+	padding-top: 15px;
+}
+.col-1,.col-2,.col-3,.col-4,.col-5,.col-6,.col-7,.col-8,.col-9,.col-10,.col-11{
+	position: relative;
+  	min-height: 1px;
+}
+.col-1{
+	width: 8.33333333%;
+}
+.col-2{
+	width: 16.66666667%;
+}
+.col-3{
+	width: 24%;
+}
+.col-4{
+	width: 33.33333333%;
+  
+}
+.col-5{
+	 width: 41.66666667%;
+}
+.col-6{
+	width: 49%;
+}
+.col-7{
+	width: 58.33333333%;
+}
+.col-8{
+	width: 66.66666667%;
+}
+.col-9{
+	width: 75%;
+}
+.col-10{
+	width: 83.33333333%;
+}
+.col-11{
+	width: 90%;
+}
+.dash{
+	border-top: 1px dashed #333;
+	padding-top: 5px;
+}
+.item-table >tbody{
+	margin-top:2em;
+	font-size: 12px;
+	/*font-family: "Times New Roman", Times, serif;*/
+}
+.15{
+	margin-top: 15px;
+}
+.no_data{
+	font-size:15px;
+	font-weight:bold;
+	padding:20px;
+}
+.number{
+	font-family: "Times New Roman", Times, serif!important;
+}
+.signatory{
+	font-size: 11px;
+}
+.dash_bottom{
+	border-bottom: 1px dashed #333;
+	
+}
+.dash_top{
+	border-top: 1px dashed #333;
+	
+}
+.border_left{
+	border-left: 1px solid #333;
+}
+.border_right{
+	border-right: 1px solid #333;
+}
+.double_border{
+	border-bottom: double;
+}
+.border{
+	border: 1px solid #333;
+}
+.double_top{
+	border-top: double;
+}
+
+/*-********** LX Printer **********-*/
+
+.LX_print_head{
+	text-align: center;
+	width: 335px;
+	margin:0 auto;
+}
+.LX_p_title{
+	font-size: 16px;
+	font-weight: bold;
+}
+.LX_p_header{
+	font-size: 11px;
+}
+.p_division{
+	font-weight: bold;
+	font-size: 15px;
+	padding-left: 48px;
+}
+.total_amount{
+	font-size: 13px;
+}
+.run_date{
+		border-top: 2px solid #333;
+		margin-top: 20px;
+		position: position;
+		bottom :5px;
+		right:9.5em;
+	}
+
+/*@media screen{
+	.run_date{
+		border-top: 2px solid #333;
+		margin-top: 20px;
+		position: position;
+		bottom :5px;
+		right:9.5em;
+	}
+}
+
+@media print{
+	.run_date{
+		border-top: 2px solid #333;
+		margin-top: 20px;
+		position: absolute;
+		width:100%;
+		bottom :5px;
+		right:10px;
+	}	
+}
+*/
+@page main{
+
+		@bottom-left {
+			content : "test";
+		//content: "Page" counter(page) "of " counter(pages);
+	}
+}
+
+body{
+	counter-reset: page 1;
+	page : main;
+}
+
+
+table tfoot {
+	display:table-row-group;
+}
+
+
+
+
+
+/**********skip style*************/
+.spacer{
+	height:10px;
+	clear:both;
+}
+.pointer{
+	cursor:pointer;
+}
+.divider{
+    color:#ccc;
+    width:100%;
+    border-top: 2px solid;
+    height: 10px;
+}
+.table-center{
+	text-align:center;
+	font-size:12px;
+}
+.table-center1{
+  text-align:center;
+  font-size:8px;
+}
+
+.wid400{
+  width: 400px;
+  height: 25px;
+}
+.wid200{
+  width: 200px;
+  height: 25px;
+}
+.wid100{
+  width: 100px;
+  height: 25px;
+}
+.wid300{
+  width: 300px;
+  height: 25px;
+}
+.wid150{
+  width: 150px;
+  height: 25px;
+}
+.pop-for{
+  font-size: 12px!important;
+}
+.alright{
+  text-align: right;
+}
+.w200{
+  width: 200px;
+}
+.w100{
+  width: 100px;
+}
+.w150{
+  width: 150px;
+}
+.center{
+  text-align: center;
+}
+.selected{
+  background-color: #a6b3cd;
+}

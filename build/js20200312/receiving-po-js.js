@@ -1,0 +1,267 @@
+$(document).ready(function(){ 
+	receiving_list_table();
+	
+	click_receiving_details_btn();
+	click_full_receiving_details_btn();
+	
+	compute_receiving_total_price();
+	click_process_receiving_btn();
+	
+	click_reject_receiving_btn();
+	click_process_reject_receiving_btn();
+	click_view_receiving_details_btn();
+});
+function click_receiving_details_btn() { 
+	$('body').on('click', '.btn-receiving-details', function() { 
+		var purchase_id = $(this).attr('data-id');
+		
+		$.fancybox({
+			href: base_url+'receiving/popup_receiving_po/'+purchase_id, 
+			type: 'ajax', 
+			ajax: { 
+				complete: function() { 
+					is_numeric_with_decimal('.numeric-price');
+					is_numeric_with_decimal('.numeric-qty');
+				}
+			}
+		});
+	});
+}
+
+function click_process_receiving_btn() {
+	$('body').on('click', '#btn-process-receiving', function() { 
+		var obj = $(this);
+		var po_id = $(this).attr('data-id');
+		var po_no = $(this).attr('data-name');
+		var approved_by = $('#approved_by option:selected').val();
+		var checked_by = $('#checked_by option:selected').val();
+
+		if(checked_by == '0'){
+			alert('Checked By is empty! Please select Checked By!');
+			return false;
+		}
+
+		if(approved_by == '0'){
+			alert('Approved By is empty! Please select Approved By!');
+			return false;
+		}
+		
+		if ( confirm('Continue process receiving: ' + po_no + "\n\nClick okay to continue.") ) { 
+			obj.hide();
+			
+			$.post(base_url+'receiving/process_receiving_po/'+po_id, $('#frm-receiving').serialize(), function(res) { 
+				obj.show();
+				
+				try {
+					var response = $.parseJSON(res);
+					if ( response.ctr ) { 
+						receiving_list_table();
+						$.fancybox.close();
+					}
+					if ( $.trim(response.msg) != '' ) { alert(response.msg); }
+				} catch (e) {
+					// not json
+					alert(e);
+				}
+			}).error(function(x,e){ 
+				obj.show();
+				if(x.status==0){
+					alert('You are offline!!\n Please Check Your Network.');
+				}else if(x.status==404){
+					alert('Requested URL not found.');
+				}else if(x.status==500){
+					alert('Internel Server Error.');
+				}else if(e=='parsererror'){
+					alert('Error.\nParsing JSON Request failed.');
+				}else if(e=='timeout'){
+					alert('Request Time out.');
+				}else{
+					alert('Unknow Error.\n'+x.responseText);
+				}
+			});
+		}
+	});
+}
+
+function click_reject_receiving_btn() { 
+	$('body').on('click', '.btn-reject-receiving', function() { 
+		var purchase_id = $(this).attr('data-id');
+		
+		$.fancybox({
+			href: base_url+'receiving/popup_reject_receiving/'+purchase_id, 
+			type: 'ajax', 
+			ajax: { 
+				complete: function() { 
+					is_numeric_with_decimal('.numeric-price');
+					is_numeric_with_decimal('.numeric-qty');
+				}
+			}
+		});
+	});
+}
+
+function click_delete_receiving_btn() {
+	$('body').on('click','.btn-delete-receiving', function(){
+		var obj = $(this);
+		var receiving_id = $(this).attr('data-id');
+		var receiving_no = $(this).attr('data-no');
+
+		if( confirm('Continue process reject receiving: ' + receiving_no + '\n\nClick Okay To Continue. ')){
+			obj.hide();
+			$.post(base_url+'receiving/process_delete_receiving/'+po_id, $('#from-reject-receiving').serialize(), function(res){
+				obj.show();
+					
+			});
+		}
+	});
+}
+
+function click_process_reject_receiving_btn() { 
+	$('body').on('click', '#btn-process-reject-receiving', function() { 
+		var obj = $(this);
+		var po_id = $(this).attr('data-id');
+		var po_no = $(this).attr('data-name');
+		
+		if ( confirm('Continue process reject receiving: ' + po_no + "\n\nClick okay to continue.") ) { 
+			obj.hide();
+			
+			$.post(base_url+'receiving/process_reject_receiving/'+po_id, $('#frm-reject-receiving').serialize(), function(res) { 
+				obj.show();
+				
+				try {
+					var response = $.parseJSON(res);
+					if ( response.ctr ) { 
+						receiving_list_table();
+						$.fancybox.close();
+					}
+					if ( $.trim(response.msg) != '' ) { alert(response.msg); }
+				} catch (e) {
+					// not json
+					alert(e);
+				}
+			}).error(function(x,e){ 
+				obj.show();
+				if(x.status==0){
+					alert('You are offline!!\n Please Check Your Network.');
+				}else if(x.status==404){
+					alert('Requested URL not found.');
+				}else if(x.status==500){
+					alert('Internel Server Error.');
+				}else if(e=='parsererror'){
+					alert('Error.\nParsing JSON Request failed.');
+				}else if(e=='timeout'){
+					alert('Request Time out.');
+				}else{
+					alert('Unknow Error.\n'+x.responseText);
+				}
+			});
+		}
+	});
+}
+
+function click_full_receiving_details_btn() { 
+	$('body').on('click', '.btn-print-receiving', function() { 
+		var purchase_id = $(this).attr('data-id');
+		
+		$.fancybox({
+			href: base_url+'receiving/popup_print_receiving/'+purchase_id, 
+			type: 'ajax'
+		});
+	});
+}
+
+function click_view_receiving_details_btn() { 
+	$('body').on('click', '.btn-view-detail-receiving', function() { 
+		var purchase_id = $(this).attr('data-id');
+		
+		$.fancybox({
+			href: base_url+'receiving/popup_view_details_receiving/'+purchase_id, 
+			type: 'ajax'
+		});
+	});
+}
+
+function compute_receiving_total_price() { 
+	$('body').on('keyup', '.numeric-price', function() { 
+		var price = parseFloat($(this).val());
+		var po_qty = parseFloat($(this).parent().next().find('.numeric-qty').attr('data-poqty'));
+		var total_qty = parseFloat($(this).parent().next().find('.numeric-qty').attr('data-totalqty'));
+		var qty = parseFloat($(this).parent().next().find('.numeric-qty').val());
+		var total_price = price * qty;
+		
+		if(parseFloat(qty) > parseFloat(po_qty)){
+			alert('Qty exceeds the PO Qty! Please change the qty');
+		}else{
+			$(this).parent().next().next().find('.numeric-total-price').val(total_price);
+		}
+	});
+	
+	$('body').on('keyup', '.numeric-qty', function() { 
+		var price = parseFloat($(this).parent().prev().find('.numeric-price').val());
+		var po_qty = parseFloat($(this).attr('data-poqty'));
+		var total_qty = parseFloat($(this).attr('data-totalqty'));
+		var qty = parseFloat($(this).val());
+		var total_price = price * qty;
+		var total_amount = $('.total_amount').text();
+
+		po_qty = parseFloat(po_qty) - parseFloat(total_qty);
+
+		if(parseFloat(qty) > parseFloat(po_qty)){
+			alert('Qty exceeds the PO Qty! Please change the qty');
+			return false;
+		}else{
+			$(this).parent().next().find('.numeric-total-price').val(total_price);
+		}
+	});
+
+	/*$('body').on('keypress','.numeric-qty',function(e){
+		var price = parseFloat($(this).parent().prev().find('.numeric-price').val());
+		var po_qty = parseFloat($(this).attr('data-poqty'));
+		var total_qty = parseFloat($(this).attr('data-totalqty'));
+		var qty = parseFloat($(this).val());
+		var total_price = price * qty;
+		var total_amount = $('.total_amount').text();
+		var code = e.keyCode || e.which;
+
+		total_amount = total_amount.replace(',','');
+
+		po_qty = parseFloat(po_qty) - parseFloat(total_qty);
+
+		if(code == '13'){
+			if(parseFloat(qty) > parseFloat(po_qty)){
+				alert('Qty exceeds the PO Qty! Please change the qty');
+				return false;
+			}else{
+				total_amount = parseFloat(total_amount) + parseFloat(total_price);
+				$('.total_amount').html(comma(round2Fixed(total_amount)));
+			}
+		}
+	});*/
+}
+
+function receiving_list_table() { 
+	var active_tab = $('#myTab li.active a');
+	var default_tab = '#' + $(active_tab).attr('id');
+	
+	$.get(base_url+'receiving/receiving_po_table', function(res) { 
+		$('#tbl-receiving-po-container').html(res).promise().done(function(){ 
+			$(default_tab).trigger('click');
+			$('.datatable').DataTable({keys:true,"order":[[0,'desc']]});
+		});
+	}).error(function(x,e){ 
+		obj.show();
+		if(x.status==0){
+			alert('You are offline!!\n Please Check Your Network.');
+		}else if(x.status==404){
+			alert('Requested URL not found.');
+		}else if(x.status==500){
+			alert('Internel Server Error.');
+		}else if(e=='parsererror'){
+			alert('Error.\nParsing JSON Request failed.');
+		}else if(e=='timeout'){
+			alert('Request Time out.');
+		}else{
+			alert('Unknow Error.\n'+x.responseText);
+		}
+	});
+}

@@ -1,0 +1,236 @@
+html {
+  font-family: "Arial";
+  -webkit-text-size-adjust: 100%;
+      -ms-text-size-adjust: 100%;
+}
+
+body{
+	font-size: 17px;
+	/*font-family: 'Arial Narrow',Arial,sans-serif;*/
+	font-family: "Roman",Arial,sans-serif;
+	
+}
+
+.wrapper{
+	
+	/*width: 900px;*/
+	margin: 0 auto;
+	height: auto;
+	/*margin-top: 5px;*/
+}
+.container{
+	/*background-color: #f2f2f2!important;*/
+}
+.table_content{
+	margin-top:15px;
+}
+.print_head{
+  /*padding-left: 50px;*/
+  /*text-align: center;*/
+  width: 100%;
+  margin:0 auto;
+  clear: both;
+}
+.p_logo{
+	width: 40%;
+	text-align: right;
+}
+.p_content{
+	width: 50%;
+	
+}
+.p_header{
+	padding-left: 25px;
+	font-size: 11px;
+
+}
+.p_head{
+	width: 50%;
+	float: left;
+}
+.p_title{
+	padding-top: 10px;
+	font-size: 16px;
+	font-weight: bold;
+	padding-left: 10px;
+}
+.p_sold_to{
+	float: left!important;
+	width: 195px;
+
+}
+.sign{
+	float: right!important;
+	border: 1px solid #666!important;
+	padding: 5px 25px 5px 25px!important;
+	font-weight: bold;
+	font-size: 14px;
+}
+.font{
+	font-weight: bold;
+}
+/*.table > thead > tr > th, .table > tbody > tr > th, .table > tfoot > tr > th, .table > thead > tr > td, .table > tbody > tr > td, .table > tfoot > tr > td{
+	padding-top: 5px;
+}*/
+.right{
+	text-align: right;
+	padding-right: 10px;
+}
+.amount{
+	text-align: right;
+	
+}
+
+.border{
+	border:1px solid #333;
+}
+.align_left{
+	text-align: left;
+}
+
+.text-center{
+	text-align: center;
+}
+.border_top{
+	border-top:1px solid #333;
+}
+.border_bottom{
+	border-bottom: 1px solid #333;
+}
+.border_left{
+	border-left: 1px solid #333;
+}
+.border_right{
+	border-right: 1px solid #333;
+}
+.padding{
+	padding-top: 15px;
+}
+.col-2{
+	width: 16.66666667%;
+}
+.col-3{
+	width: 24%;
+}
+.col-4{
+	width: 33.33333333%;
+  
+}
+.col-5{
+	 width: 41.66666667%;
+}
+.col-6{
+	width: 49%;
+}
+.col-7{
+	width: 58.33333333%;
+}
+.col-8{
+	width: 66.66666667%;
+}
+.col-9{
+	width: 75%;
+}
+.col-10{
+	width: 83.33333333%;
+}
+.col-11{
+	width: 90%;
+}
+.dash{
+	border-top: 1px dashed #333;
+	padding-top: 5px;
+}
+.item-table >tbody{
+	margin-top:2em;
+	font-size: 12px;
+	/*font-family: "Times New Roman", Times, serif;*/
+}
+.15{
+	margin-top: 15px;
+}
+.no_data{
+	font-size:15px;
+	font-weight:bold;
+	padding:20px;
+}
+.number{
+	font-family: "Times New Roman", Times, serif!important;
+}
+.signatory{
+	font-size: 11px;
+}
+.dash_bottom{
+	border-bottom: 1px dashed #333;
+	
+}
+.dash_top{
+	border-top: 1px dashed #333;
+	
+}
+.border_left{
+	border-left: 1px solid #333;
+}
+.border_right{
+	border-right: 1px solid #333;
+}
+.double_border{
+	border-bottom: double;
+}
+.border{
+	border: 1px solid #333;
+}
+
+/*-********** LX Printer **********-*/
+
+.LX_print_head{
+	text-align: center;
+	width: 335px;
+	margin:0 auto;
+}
+.LX_p_title{
+	font-size: 16px;
+	font-weight: bold;
+}
+.LX_p_header{
+	font-size: 11px;
+}
+
+
+.table-border-print thead th,.table-border-print tbody tr td{
+	border:1px solid !important;
+}
+.table-border-print thead th{
+	text-align:center;
+}
+
+.total{
+	font-size:21px;
+}
+
+.text-right{
+	text-align:right;
+}
+.bold{
+	font-weight: bold;
+}
+
+.table.no-border > thead > tr > th, .table.no-border > tbody > tr > th, .table.no-border > tfoot > tr > th, .table.no-border > thead > tr > td, .table.no-border > tbody > tr > td, .table.no-border > tfoot > tr > td {
+	border-top : 0px;
+	}
+
+.border-bottom{
+	border-bottom: 1px solid #333;
+}
+
+.font-14{
+	font-size: 14px;
+}
+
+.font-16{
+	font-size: 16px;
+}
+
+.font-18{
+	font-size: 18px;
+}

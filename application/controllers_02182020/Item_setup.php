@@ -1,0 +1,425 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+class Item_setup extends CI_Controller {
+
+	public function __construct(){
+		parent::__construct();
+		$this->load->model('Item_setup_model', 'item_setup_model');
+		$this->load->model('Inventory_model','inventory_model');
+
+		$this->head = $this->site_m->get_header();
+	}
+
+	public function index() {
+		$user_id = $this->session->userdata('userid');
+		if ( empty($user_id) ) redirect('login');
+		
+		$data['bundle_list'] = '';
+		$data['mode'] = 'SAVE';
+		$data['id'] = '';
+		$data['main'] = '';
+		$data['price_list'] = '';
+		$data['category'] = $this->item_setup_model->get_category_data();
+		$data['brand'] = $this->item_setup_model->get_item_brands();
+
+		$restrictions = $this->site_m->get_result('setup_restriction',array('user_id' => $this->session->userdata('userid'),'module' => 'ITEMSETUP'));
+
+		if($this->input->get('mode') == 'EDIT'){
+			$data['mode'] = 'EDIT';
+			$data['id'] = $this->input->get('id');
+			$data['main'] = $this->item_setup_model->get_items($this->input->get('id'));
+			$data['price_list'] = $this->item_setup_model->get_items_price($this->input->get('id'));
+			$data['bundled_list'] = $this->item_setup_model->get_item_bundle($this->input->get('id'));
+		}
+		
+		$this->layout->pagename = 'Item Setup';
+		$this->layout->site_js = array('item_setup.js');
+
+		if(count($restrictions) == 0){
+			$this->layout->render('item_setup_view', $data);
+		}else{
+			$this->layout->render('restriction_notice_view');
+		}
+	}
+
+	public function get_all_data(){
+		$data['list'] = $this->item_setup_model->get_all_data();
+
+		$this->load->view('item_setup_table_view',$data);
+	}
+
+	public function get_item_enter(){
+		$q = $this->input->get('q');		
+		$query_strings = preg_split('/\s+/', $q);
+
+		$where = "";
+		 
+		foreach($query_strings as $row){
+			 $where = "AND item_name LIKE '%{$this->db->escape_str($row)}%'";
+		}
+			
+		$result = $this->item_setup_model->get_item_enter($where);
+
+		echo json_encode($result);
+	}
+
+	public function get_item_enter_new(){
+		$q = $this->input->get('q');		
+		$query_strings = preg_split('/\s+ /', $q);
+
+		$where = "";
+		 
+		foreach($query_strings as $row){
+			 $where = "AND item_description LIKE '%{$this->db->escape_str($row)}%'";
+		}
+			
+		$result = $this->item_setup_model->get_item_enter_new($where);
+
+		echo json_encode($result);
+	}
+
+	public function get_item_code_enter(){
+		$q = $this->input->get('q');
+		$category_id = $this->input->get('category_id');		
+		$query_strings = preg_split('/\s+ /', $q);
+
+		$where = "";		 
+
+		foreach($query_strings as $row){
+			 $where = "AND item_code LIKE '%{$this->db->escape_str($row)}%'";
+
+		}
+			
+		$result = $this->item_setup_model->get_item_enter_new($where);
+
+		echo json_encode($result);
+	}
+
+	public function save_item(){
+		$item_expiry = "";
+		if($this->input->post('item_expiry') <> ''){
+			$item_expiry = date('Y-m-d',strtotime($this->input->post('item_expiry')));
+		}
+
+		$arg = array(
+				'data' => json_decode($this->input->post('data'),true),
+				'item_code' => $this->input->post('item_code'),
+				'item_name' => $this->input->post('item_name'),
+				'item_description' => $this->input->post('item_description'),
+				'unit_measure' => $this->input->post('unit_measure'),
+				'po_price' => str_replace(',','',$this->input->post('po_price')),
+				'selling_price' => str_replace(',','',$this->input->post('selling_price')), 
+				'cash_si_price' => str_replace(',','',$this->input->post('cash_si_price')),
+				'cash_dr_price' => str_replace(',','',$this->input->post('cash_dr_price')),
+				'bundled_price' => str_replace(',','',$this->input->post('bundled_price')),
+				'reorder_level' => str_replace(',','',$this->input->post('reorder_level')),
+				'is_bundled' => $this->input->post('is_bundled'),
+				'item_expiry' => $item_expiry,
+				'is_misc' => $this->input->post('is_misc'),
+				'category_id' => $this->input->post('category_id'),
+				'model' => $this->input->post('model'),
+				'year' => $this->input->post('year'),
+				'brand' => $this->input->post('brand'),
+				'oem_no' => $this->input->post('oem_no'),
+				'position' => $this->input->post('position'),
+				'size' => $this->input->post('size')
+			);
+
+		echo $this->item_setup_model->save_item($arg);
+	}
+
+	public function delete_item(){
+		$arg = array(
+				'id' => $this->input->post('id')
+			);
+
+		echo $this->item_setup_model->delete_item($arg);
+	}
+
+	public function update_item(){
+		$item_expiry = "";
+		if($this->input->post('item_expiry') <> ''){
+			$item_expiry = date('Y-m-d',strtotime($this->input->post('item_expiry')));
+		}
+
+		$arg = array(
+				'id' => $this->input->post('id'),
+				'data' => json_decode($this->input->post('data'),true),
+				'item_code' => $this->input->post('item_code'),
+				'item_name' => $this->input->post('item_name'),
+				'item_description' => $this->input->post('item_description'),
+				'unit_measure' => $this->input->post('unit_measure'),
+				'po_price' => str_replace(',','',$this->input->post('po_price')),
+				'selling_price' => str_replace(',','',$this->input->post('selling_price')), 
+				'cash_si_price' => str_replace(',','',$this->input->post('cash_si_price')),
+				'cash_dr_price' => str_replace(',','',$this->input->post('cash_dr_price')),
+				'bundled_price' => str_replace(',','',$this->input->post('bundled_price')),
+				'reorder_level' => str_replace(',','',$this->input->post('reorder_level')),
+				'is_bundled' => $this->input->post('is_bundled'),
+				'item_expiry' => $item_expiry,
+				'is_misc' => $this->input->post('is_misc'),
+				'category_id' => $this->input->post('category_id'),
+				'model' => $this->input->post('model'),
+				'year' => $this->input->post('year'),
+				'brand' => $this->input->post('brand'),
+				'oem_no' => $this->input->post('oem_no'),
+				'position' => $this->input->post('position'),
+				'size' => $this->input->post('size')
+			);
+
+		echo $this->item_setup_model->update_item($arg);
+	}
+
+	public function category_setup() {
+		$user_id = $this->session->userdata('userid');
+		if ( empty($user_id) ) redirect('login');
+		
+		$data['mode'] = 'SAVE';
+		$data['id'] = '';
+		$data['main'] = '';
+
+		if($this->input->get('mode') == 'EDIT'){
+			$data['mode'] = 'EDIT';
+			$data['id'] = $this->input->get('id');
+			$data['main'] = $this->item_setup_model->get_category($this->input->get('id'));
+			
+		}
+		
+		$restrictions = $this->site_m->get_result('setup_restriction',array('user_id' => $this->session->userdata('userid'),'module' => 'CATEGORYSETUP'));
+
+		$this->layout->pagename = 'Category Setup';
+		$this->layout->site_js = array('item_setup.js');
+
+		if(count($restrictions) == 0){
+			$this->layout->render('category_setup_view', $data);
+		}else{
+			$this->layout->render('restriction_notice_view');
+		}
+	}
+
+	public function item_audit_trail(){
+		$user_id = $this->session->userdata('userid');
+		if(empty($user_id)) redirect('login');
+
+		$data['category'] = $this->item_setup_model->get_category_data();
+
+		$restrictions = $this->site_m->get_result('setup_restriction',array('user_id' => $this->session->userdata('userid'),'module' => 'AUDITTRAIL'));
+
+		$this->layout->pagename = 'Item Audit Trail';
+		$this->layout->site_js = array('item_audit_trail.js');
+
+		if(count($restrictions) == 0){
+			$this->layout->render('item_audit_trail_view', $data);
+		}else{
+			$this->layout->render('restriction_notice_view');
+		}
+	}
+
+	public function item_monitoring(){
+		$user_id = $this->session->userdata('userid');
+		if(empty($user_id)) redirect('login');
+
+		$data['category'] = $this->item_setup_model->get_category_data();
+
+		$restrictions = $this->site_m->get_result('setup_restriction',array('user_id' => $this->session->userdata('userid'),'module' => 'MONITORING'));
+
+		$this->layout->pagename = 'Item Monitoring';
+		$this->layout->site_js =array('item_monitoring.js');
+
+		if(count($restrictions) == 0)
+		{
+			$this->layout->render('item_monitoring_view', $data);
+		}
+		else{
+			$this->layout->render('restriction_notice_view');
+		}
+	
+	}
+
+	public function get_category_data(){
+		$data['list'] = $this->item_setup_model->get_category_data();
+
+		$this->load->view('category_setup_table_view',$data);
+	}
+
+	public function save_category(){
+		$arg = array(
+				'category_name' => $this->input->post('category_name')
+			);
+
+		echo $this->item_setup_model->save_category($arg);
+	}
+
+	public function delete_category(){
+		$arg = array(
+				'id' => $this->input->post('id')
+			);
+
+		echo $this->item_setup_model->delete_category($arg);
+	}
+
+	public function update_category(){
+		$arg = array(
+				'id' => $this->input->post('id'),
+				'category_name' => $this->input->post('category_name')
+			);
+
+		echo $this->item_setup_model->update_category($arg);
+	}
+
+	public function get_items_category(){
+		$category_id = $this->input->get('category_id');
+
+		$result = $this->item_setup_model->get_items_category($category_id);
+
+		echo json_encode($result);
+	}
+
+	public function get_item_prices(){
+		$data['list'] = $this->item_setup_model->get_item_prices($this->input->post('item_id'));
+
+		$this->load->view('item_audit_table_view',$data);
+	}
+
+	public function get_sale_detail(){
+		$arg = array(
+				'item_id' => ($this->input->post('item_id')),
+				'datefrom' => date('Y-m-d',strtotime($this->input->post('datefrom'))),
+				'dateto' => date('Y-m-d',strtotime($this->input->post('dateto')))
+			);
+
+		$data['list'] = $this->item_setup_model->get_sale_detail($arg);
+
+		$this->load->view('item_monitoring_table_view', $data);
+	}
+
+	public function get_item_by_category(){
+		$data['list'] = $this->item_setup_model->get_item_by_category($this->input->post('category_id'));
+
+		$this->load->view('item_setup_table_view',$data);
+	}
+
+	public function get_item_by_keyword(){
+		$data['list'] = $this->item_setup_model->get_item_by_keyword($this->input->post('item_code'));
+
+		$this->load->view('item_setup_table_view',$data);
+	}
+
+	public function get_specific_item(){
+		$data['list'] = $this->item_setup_model->get_specific_item($this->input->post('item_id'));
+
+		$this->load->view('product_inquiry_table_view',$data);
+	}
+
+	public function product_inquiry(){
+		$user_id = $this->session->userdata('userid');
+		if(empty($user_id)) redirect('login');
+
+		$data['category'] = $this->item_setup_model->get_category_data();
+
+		$restrictions = $this->site_m->get_result('setup_restriction',array('user_id' => $this->session->userdata('userid'),'module' => 'AUDITTRAIL'));
+
+		$this->layout->pagename = 'Product Inquiry';
+		$this->layout->site_js = array('product_inquiry.js');
+
+		if(count($restrictions) == 0){
+			$this->layout->render('product_inquiry_view', $data);
+		}else{
+			$this->layout->render('restriction_notice_view');
+		}
+	}
+
+	public function stock_card(){
+		$arg = array(
+				'id' => $this->input->post('id'),
+				'branch_id' => $this->input->post('location')
+			);
+		$data['item_id'] = $this->input->post('id');
+		$data['qty'] = $this->input->post('qty');
+		$data['name'] = $this->input->post('name');
+		$data['branch_id'] = $this->input->post('location');
+		$data['branch'] = $this->inventory_model->get_branch_name($this->input->post('location'));
+		$data['list'] = $this->item_setup_model->get_stock_card($arg);
+
+		$this->load->view('product_stock_card_table_view',$data);
+	}
+
+	public function sales_items_details(){
+		$data['list_main'] = $this->item_setup_model->get_main_id($this->input->post('id'));
+		$data['list_detail'] = $this->item_setup_model->get_detail_id($this->input->post('id'));
+		$data['list_bundled'] = $this->item_setup_model->get_bundled_id($this->input->post('id'));
+		$data['type'] = "SALES";
+
+		$this->load->view('product_sales_list_details_table_view',$data);
+	}
+
+	public function get_reference_no(){
+		echo $this->item_setup_model->get_reference_no($this->input->post('reference_no'));
+	}
+
+	public function generate_qr_code(){
+		require_once("phpqrcode/qrlib.php");
+		$qrtext = 'NTS-NTSC-0019';	
+	    if(isset($qrtext)){
+		
+	        $SERVERFILEPATH = $_SERVER['DOCUMENT_ROOT'].'/processing_plant/images/';
+			$text = $qrtext;
+		 	$text1= substr($text, 0,9);	
+		 	$folder = $SERVERFILEPATH;
+		 	$file_name1 = $qrtext."-Qrcode" . rand(2,200) . ".png";
+		 	$file_name = $folder.$file_name1;
+		 	QRcode::png($text,$file_name);		
+		 	echo"<center><img src=".'http://localhost/processing_plant/images/'.$file_name1."></center";
+	    }else{
+			echo 'No Text Entered';
+	    }
+	}
+
+	public function run_export(){
+		$data['list'] = $this->item_setup_model->get_item_brand($this->input->get('brand'));
+		$data['header'] = $this->head;
+
+		$filename = "item_".$this->input->get('brand');
+		
+		header('Content-type: application/vnd.ms-excel');
+        header("Content-Disposition: attachment; filename=$filename.xls");
+
+        $this->load->view('export_item_brand_view',$data);
+	}
+
+	public function merge_item(){
+		$user_id = $this->session->userdata('userid');
+		if ( empty($user_id) ) redirect('login');
+
+		$data['items'] = $this->site_m->get_result('setup_items',array('status' => 'ACTIVE'));
+		
+		$restrictions = $this->site_m->get_result('setup_restriction',array('user_id' => $this->session->userdata('userid'),'module' => 'MERGESETUP'));
+		
+		$this->layout->pagename = 'Merge Item Setup';
+		$this->layout->site_js = array('item_setup.js');
+
+		if(count($restrictions) == 0){
+			$this->layout->render('merge_item_view', $data);
+		}else{
+			$this->layout->render('restriction_notice_view');
+		}
+	}
+
+	public function merge_save(){
+		$arg = array(
+				'data' => json_decode($this->input->post('data'),true),
+				'item_id' => $this->input->post('item_id'),
+				'branch_id' => $this->session->userdata('branch_id')
+			);
+
+		echo $this->item_setup_model->merge_save($arg);
+	}
+
+	public function get_item_by_desc(){
+		$data['list'] = $this->item_setup_model->get_item_by_desc($this->input->post('item_desc'));
+
+		$this->load->view('item_setup_table_view',$data);
+	}
+
+}
