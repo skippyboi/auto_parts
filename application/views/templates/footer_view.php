@@ -57,6 +57,7 @@
 	
     <!-- Custom Theme Scripts -->
     <script src="<?php echo base_url(); ?>build/js/custom.min.js"></script>
+    
 	
 	<!-- select2 -->
     <script type="text/javascript" src="<?php echo site_url('vendors/select2-old/select2.min.js');?>"></script>

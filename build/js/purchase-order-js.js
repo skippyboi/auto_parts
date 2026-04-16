@@ -12,7 +12,7 @@ $(document).ready(function(){
 	click_addtolist();
 	
 	
-	click_savepo();
+	//click_savepo();
 
 	var checker = new Array();
 
@@ -42,11 +42,15 @@ $(document).ready(function(){
 	        			$('#qr-item-selection').focus().val('');
 	        		}else{
 	        			$.getJSON(base_url+'purchases/get_item_code_pos_enter',{temp:temp},function(json){
+	        				if(json['cost_goods'] == ""){
+	        					json['cost_goods'] = "0.00";
+	        				}
+	        				var mode_type = $('#mode_type').val();
 			        		var item_id = json['id'];
 			        		var item_name = json['item_description'];
-			        		var price = json['po_price'];
+			        		var price = json['cost_goods'];
 			        		var qty = '0';
-			        		var total_price = json['po_price'] * qty;
+			        		var total_price = json['cost_goods'] * qty;
 			        		var date_generated = tmp[1];
 			        		var location_id = tmp[2];
 			        		var bin_location = tmp[3];
@@ -57,8 +61,12 @@ $(document).ready(function(){
 								checker.push(item_id);*/
 							
 								$('#item_no').val(item_id);
-								$('#price').val(price);
-								$('#total_price').val(total_price);
+								$('#price').val(comma(price));
+								if(mode_type == 'Receiving'){
+									$('#total_price').val(total_price);
+								}else{
+									$('#total_price').text("0.00");
+								}
 								$('#date_generated').val(date_generated);
 								$('#location_id').val(location_id);
 								$('#bin_location').val(bin_location);
@@ -136,7 +144,7 @@ $(document).ready(function(){
 		                        item_desc :  item.item_description,
 		                        item_no :  item.id,
 		                        unit  :  item.unit_measure,
-		                        po_price : item.po_price,
+		                        po_price : item.cost_goods,
 		                        misc : item.misc_item        
 		                    }
 		                })
@@ -178,7 +186,10 @@ $(document).ready(function(){
 
 	        			$('#e24').focus().val('');
 	        		}else{
-	        			
+	        			if(object.po_price == "" || object.po_price == null){
+        					object.po_price = "0.00";
+        				}
+        				var mode_type = $("#mode_type").val();
 		        		var item_name = object.item_desc;
 		        		var price = object.po_price;
 		        		var qty = '0';
@@ -189,8 +200,12 @@ $(document).ready(function(){
 		        		var session_mode = $('#session_mode').val();
 
 						$('#item_no').val(item_id);
-						$('#price').val(price);
-						$('#total_price').val(total_price);
+						$('#price').val(comma(price));
+						if(mode_type == 'Receiving'){
+							$('#total_price').val(total_price);
+						}else{
+							$('#total_price').text("0.00");
+						}
 						$('#date_generated').val(date_generated);
 						$('#location_id').val(location_id);
 						$('#bin_location').val(bin_location);
@@ -253,12 +268,12 @@ $(document).ready(function(){
 			$('#flr').find('option').remove().end();
 			$("#flr").prepend("<option value='' selected='selected'>Select Floor</option>");
 			for(var i = 0; i < json.length; i++){
-				$('<option/>').attr('value',json[i]['floor_name']).text(json[i]['floor_name']).appendTo($('#flr'));
+				$('<option/>').attr('value',json[i]['floor_name']).attr('data-id',json[i]['id']).text(json[i]['floor_name']).appendTo($('#flr'));
 			}
 		});
 
 		$('#flr').on('change',function(){
-			$.getJSON(base_url+'receiving/get_rack',{branch_code:$('#mode option:selected').val(),floor_no:$('#flr option:selected').val()},function(json){
+			$.getJSON(base_url+'receiving/get_rack',{branch_code:$('#mode option:selected').val(),floor_no:$('#flr option:selected').attr('data-id')},function(json){
 				$('#rck').find('option').remove().end();
 				$("#rck").prepend("<option value='' selected='selected'>Select Rack</option>");
 				for(var i = 0; i < json.length; i++){
@@ -268,7 +283,7 @@ $(document).ready(function(){
 		});
 
 		$('#rck').on('change',function(){
-			$.getJSON(base_url+'receiving/get_bin',{branch_code:$('#mode option:selected').val(),floor_no:$('#flr option:selected').val(),rack_no:$('#rck option:selected').val()},function(json){
+			$.getJSON(base_url+'receiving/get_bin',{branch_code:$('#mode option:selected').val(),floor_no:$('#flr option:selected').attr('data-id'),rack_no:$('#rck option:selected').val()},function(json){
 				$('#bin').find('option').remove().end();
 				$("#bin").prepend("<option value='' selected='selected'>Select Bin</option>");
 				for(var i = 0; i < json.length; i++){
@@ -282,12 +297,12 @@ $(document).ready(function(){
 		$('#flr').find('option').remove().end();
 		$("#flr").prepend("<option value='' selected='selected'>Select Floor</option>");
 		for(var i = 0; i < json.length; i++){
-			$('<option/>').attr('value',json[i]['floor_name']).text(json[i]['floor_name']).appendTo($('#flr'));
+			$('<option/>').attr('value',json[i]['floor_name']).attr('data-id',json[i]['id']).text(json[i]['floor_name']).appendTo($('#flr'));
 		}
 	});
 
 	$('#flr').on('change',function(){
-		$.getJSON(base_url+'receiving/get_rack',{branch_code:$('#mode option:selected').val(),floor_no:$('#flr option:selected').val()},function(json){
+		$.getJSON(base_url+'receiving/get_rack',{branch_code:$('#mode option:selected').val(),floor_no:$('#flr option:selected').attr('data-id')},function(json){
 			$('#rck').find('option').remove().end();
 			$("#rck").prepend("<option value='' selected='selected'>Select Rack</option>");
 			for(var i = 0; i < json.length; i++){
@@ -297,7 +312,7 @@ $(document).ready(function(){
 	});
 
 	$('#rck').on('change',function(){
-		$.getJSON(base_url+'receiving/get_bin',{branch_code:$('#mode option:selected').val(),floor_no:$('#flr option:selected').val(),rack_no:$('#rck option:selected').val()},function(json){
+		$.getJSON(base_url+'receiving/get_bin',{branch_code:$('#mode option:selected').val(),floor_no:$('#flr option:selected').attr('data-id'),rack_no:$('#rck option:selected').val()},function(json){
 			$('#bin').find('option').remove().end();
 			$("#bin").prepend("<option value='' selected='selected'>Select Bin</option>");
 			for(var i = 0; i < json.length; i++){
@@ -309,7 +324,13 @@ $(document).ready(function(){
 	$('#form10').on('submit',function(e){
 		var item_id = $('#item_no').val();
 		var price = $('#price').val();
-		var total_price = $('#total_price').val();
+		var mode_type = $('#mode_type').val();
+		var total_price = "0.00";
+		if(mode_type == 'Receiving'){
+			total_price = $('#total_price').val();
+		}else{
+			total_price = $('#total_price').text();
+		}
 		var date_generated = $('#date_generated').val();
 		var location_id = $('#location_id').val();
 		var bin_location = $('#bin_location').val();
@@ -321,34 +342,40 @@ $(document).ready(function(){
 		var bin = $('#bin option:selected').val();
 		var box_no = $('#box_no').val();
 
+
 		e.preventDefault();
 
 		if(qty <= 0){
 			alert('Invalid Qty!');
 			return false;
 		}
+		
+		price = remove_comma(price);
+		total_price = remove_comma(total_price);
 
-		if(floor == ''){
-			alert('Please Select Floor!');
-			return false;
-		}
+		if(mode_type == 'Receiving'){
+			if(floor == ''){
+				alert('Please Select Floor!');
+				return false;
+			}
 
-		if(rack == ''){
-			alert('Please Select Rack!');
-			return false;
-		}
+			if(rack == ''){
+				alert('Please Select Rack!');
+				return false;
+			}
 
-		if(bin == ''){
-			alert('Please Select Bin');
-			return false;
-		}
+			if(bin == ''){
+				alert('Please Select Bin');
+				return false;
+			}
 
-		bin_location = "";
+			bin_location = "";
 
-		if(box_no == ''){
-			bin_location = mode+'-'+floor+'-'+rack+'-'+bin;
-		}else{
-			bin_location = mode+'-'+floor+'-'+rack+'-'+bin+'-'+box_no;
+			if(box_no == ''){
+				bin_location = mode+'-'+floor+'-'+rack+'-'+bin;
+			}else{
+				bin_location = mode+'-'+floor+'-'+rack+'-'+bin+'-'+box_no;
+			}
 		}
 
 		/*if(bin_location == ''){
@@ -357,8 +384,15 @@ $(document).ready(function(){
 
 		var action = '<a class="btn-delete-poitem pointer" title="Delete" data-id="'+item_id+'" data-name="'+item_name+'" data-from="'+location_id+'" data-generated="'+date_generated+'"><i class="fa fa-close"></i></a>';
 
-		var new_row = '<tr class="hl"><td>'+cnt+'</td><td>'+item_name+'</td><td class="text-right" style="display:none;">'+comma(round2Fixed(price,2))+'</td><td class="text-center edit_qty" style="width:250px;">'+qty+'</td><td class="text-right" style="display:none;">'+comma(round2Fixed(total_price,2))+'</td><td class="edit_bin_location">'+bin_location+'</td><td class="text-center">'+action+'</td></tr>';
-		$('#tbody_contents').append(new_row);
+		if(mode_type == 'Receiving'){
+			var new_row = '<tr class="hl"><td>'+cnt+'</td><td>'+item_name+'</td><td class="text-right" style="display:none;">'+comma(round2Fixed(price,2))+'</td><td class="text-center edit_qty" style="width:250px;">'+qty+'</td><td class="text-right" style="display:none;">'+comma(round2Fixed(total_price,2))+'</td><td class="edit_bin_location">'+bin_location+'</td><td class="text-center">'+action+'</td></tr>';
+			$('#tbody_contents').append(new_row);
+		}else{
+			var new_row = '<tr class="hl"><td>'+cnt+'</td><td>'+item_name+'</td><td class="text-right">'+comma(round2Fixed(price,2))+'</td><td class="text-center edit_qty" style="width:250px;">'+qty+'</td><td class="text-right">'+comma(round2Fixed(total_price,2))+'</td><td class="edit_bin_location" style="display:none;">'+bin_location+'</td><td class="text-center">'+action+'</td></tr>';
+			$('#tbody_contents').append(new_row);
+
+			get_total_price();
+		}
 
 		var tmp = 0;
 
@@ -380,8 +414,21 @@ $(document).ready(function(){
 		$('#qr-item-selection').focus().val('');
 	});
 
-	$('#qty').on('click',function(){
-		$(this).select().focus();
+	$('#qty,#price').on('keyup',function(){
+		var mode_type = $('#mode_type').val();
+
+		if(mode_type != "Receiving"){
+			var qty = $('#qty').val();
+			var price = $('#price').val();
+			var total = "0.00";
+
+			price = remove_comma(price);
+			qty = remove_comma(qty);
+
+			total = round2Fixed(parseFloat(qty) * parseFloat(price));
+
+			$('#total_price').text(comma(round2Fixed(total)));
+		}
 	});
 
 	$('body').on('keyup','.bin_location',function(e){
@@ -519,6 +566,100 @@ $(document).ready(function(){
 	$('#mode').on('change',function(){
 		$('#mode').attr('disabled','disabled');
 		$('#btn-savereceiving').removeAttr('disabled');
+	});
+
+	$('#btn-savepo').on('click',function(){
+		var bool = confirm('Are you sure you want to Save?');
+
+        if(!bool){
+            return false;
+        }
+
+        var remarks = $('#remarks').val();
+
+        /*if(remarks == ''){
+        	alert('Remarks is Empty!');
+        	return false;
+        }*/
+
+        var supplier = $('#supplier option:selected').val();
+        var branch_to = $('#branch_to option:selected').val();
+
+        if(supplier == ''){
+        	alert('Please select a Supplier!');
+        	return false;
+        }
+
+        var tmp = new Array();
+
+        $('#tbl-poitems tbody tr').each(function(i,val){
+			var qty = $(val).find('td:eq(3)').text();
+
+			if(qty == '0' || qty == '0.00'){
+				tmp.push(qty);
+			}
+		});
+
+       	if(tmp.length > 0){
+       		alert('Item List has a qty of zero!');
+       		return false;
+       	}
+
+        var data = new Array();
+
+        $('#tbl-poitems tbody tr').each(function(i,val){
+			var obj = {
+				item_id : $(val).closest('tr').find('.btn-delete-poitem').attr('data-id'),
+				qty : $(val).find('td:eq(3)').text(),
+				price : $(val).find('td:eq(2)').text(),
+				total_price : $(val).find('td:eq(4)').text(),
+				date_generated : $(val).closest('tr').find('.btn-delete-poitem').attr('data-generated'),
+				location_from : $(val).closest('tr').find('.btn-delete-poitem').attr('data-from'),
+				bin_location : $(val).closest('tr').find('td:eq(5)').text()
+			}
+			data.push(obj);
+		});
+
+       	if(data.length > 0){
+        	$('#btn-savepo').attr('style','display:none');
+
+	        $post = {
+	        	supplier : $('#supplier option:selected').val(),
+	        	supplier_name : $('#supplier option:selected').text(),
+	        	branch_to : $('#branch_to option:selected').val(),
+	        	remarks : $('#remarks').val(),
+	        	data : JSON.stringify(data),
+	        	total_amount : $('#total_amount').val(),
+	        	requested_by : $('#requested_by').val(),
+	        	si_number : $('#si_number').val(),
+	        	dr_number : $('#dr_number').val(),
+	        	mode : $('#mode option:selected').val()
+	        }
+
+	        $.fancybox.showLoading();
+	    	$.post(base_url+'purchases/process_savepo',$post,function(response){
+	    		if($.trim(response) == '1'){
+	                $.fancybox.hideLoading();
+	                $('#btn-savepo').addClass('disabled');
+	                $('#btn-savepo').html('Successfully Saved!');
+	                window.location.href = base_url+'home/purchases';
+	            }
+	    	}).error(function(x,e){ 
+				if(x.status==0){
+					alert('You are offline!!\n Please Check Your Network.');
+				}else if(x.status==404){
+					alert('Requested URL not found.');
+				}else if(x.status==500){
+					alert('Internel Server Error.');
+				}else if(e=='parsererror'){
+					alert('Error.\nParsing JSON Request failed.');
+				}else if(e=='timeout'){
+					alert('Request Time out.');
+				}else{
+					alert('Unknow Error.\n'+x.responseText);
+				}
+			});
+		}
 	});
 });
 
@@ -708,7 +849,7 @@ function compute_total_price() {
 }
 
 function poitems_table() { 
-	$.get(base_url+'purchases/poitems_list', function(res) { 
+	$.get(base_url+'purchases/poitems_list',{mode_type:$('#mode_type').val()}, function(res) { 
 		$('#tbl-poitems-container').html(res).promise().done(function(){ 
 			load_item_selection();
 			//$('#tbl-poitems').DataTable();
@@ -812,7 +953,7 @@ var get_total_price = function(){
 
     var total = 0;
     $('#tbody_contents tr').each(function(i,val){
-        var price = remove_comma($(val).find('td:eq(3)').text());
+        var price = remove_comma($(val).find('td:eq(4)').text());
         total  = +total + +price;
     });
 

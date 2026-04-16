@@ -31,10 +31,10 @@
 							</select>
 						</div>
 						<div class="col-md-3">
-							<input type="text" class="form-control date_picker" name="date_from" id="date_from" placeholder="From" />
+							<input type="text" class="form-control date_picker" name="date_from" id="date_from" placeholder="From" value="<?php echo date("Y-m-01");?>" />
 						</div>
 						<div class="col-md-3">
-							<input type="text" class="form-control date_picker" name="date_to" id="date_to" placeholder="To" />
+							<input type="text" class="form-control date_picker" name="date_to" id="date_to" placeholder="To" value="<?php echo date("Y-m-d");?>" />
 						</div>
 					</form>
 				</div>

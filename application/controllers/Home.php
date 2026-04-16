@@ -167,6 +167,7 @@ class Home extends CI_Controller {
 		$data['setup_suppliers'] = $this->site_m->get_result('setup_suppliers', array('status' => 'ACTIVE'));
 		$data['setup_branches'] = $this->site_m->get_result('setup_branches', array('mode' => $this->session->userdata('branch_id')));
 		$data['session_supplier'] = $this->site_m->get_row('setup_branches',array('id' => $this->session->userdata('branch_id')));
+		$data['mode_type'] = "Receiving";
 
 		$this->layout->pagename = 'Receiving';
 		$this->layout->site_js = array('purchase-order-js.js','webqr.js','llqrcode.js');

@@ -21,7 +21,7 @@ class Users_model extends CI_Model {
 		$result = $this->db->get('setup_users')->result();
 		
 		$ctr = false;
-		if ( count($result) ) { 
+		if ( !empty($result) ) { 
 			$ctr = true;
 		}
 		

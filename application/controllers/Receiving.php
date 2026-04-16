@@ -41,7 +41,8 @@ class Receiving extends CI_Controller {
 		$si_number = trim($this->input->post('si_number'));
 		$si_date = date('Y-m-d',strtotime($this->input->post('si_date')));
 		$remarks = trim($this->input->post('remarks'));
-		$trans_type = trim($this->input->post('trans_type'));
+		/*$trans_type = trim($this->input->post('trans_type'));*/
+		$mode = $this->input->post('mode');
 		$date_added = date('Y-m-d h:i:s');
 		$approved_by = trim($this->input->post('approved_by'));
 		$checked_by = trim($this->input->post('checked_by'));
@@ -106,10 +107,11 @@ class Receiving extends CI_Controller {
 					'status' => 'ACTIVE', 
 					'type' => 'PO', 
 					'trans_date' => date('Y-m-d'),
-					'trans_type' => $trans_type,
+					'trans_type' => "",
 					'date_added' => $date_added,
 					'si_date' => $si_date,
-					'freight_cost' => $freight_cost
+					'freight_cost' => $freight_cost,
+					'mode' => $mode
 				);
 				
 				// Insert data to db table: receiving
@@ -801,6 +803,18 @@ class Receiving extends CI_Controller {
 		echo $this->receiving_m->save_receiving($arg);
 
 		$this->session->unset_userdata('po_items');
+	}
+
+	public function save_receiving_po(){
+		$arg = array(
+				'po_id' => $this->input->post('po_id'),
+				'remarks' => $this->input->post('remarks'),
+				'data' => json_decode($this->input->post('data'),true),
+				'total_amount' => str_replace(',','',$this->input->post('total_amount')),
+				'mode' => $this->input->post('mode')
+			);
+
+		echo $this->receiving_m->save_receiving_po($arg);
 	}
 
 	public function popup_modify_receiving($receiving_id) { 

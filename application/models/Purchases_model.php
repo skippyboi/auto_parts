@@ -1,4 +1,7 @@
-<?php 
+<?php
+ini_set('memory_limit', '1G');
+ini_set('max_allowed_packet','9999999999');
+ini_set('max_execution_time','9999999999');  
 defined('BASEPATH') OR exit('No direct script access allowed');
 
 class Purchases_model extends CI_Model {
@@ -114,16 +117,16 @@ class Purchases_model extends CI_Model {
 					*
 				FROM setup_items
 				{$where}";
-		$result = $this->db->query($sql);
+		$query = $this->db->query($sql);
 
-		if($result->num_rows() > 0){
-			return $result->row_array();
+		if($query->num_rows() > 0){
+			return $query->row_array();
 		}
 	}
 
 	public function get_po_details($po_id) { 
 		$this->db->where('po_details.purchase_id', $po_id);
-		$this->db->select('po_details.*, items.item_name, items.item_code,items.unit_measure');
+		$this->db->select('po_details.*, items.item_name, items.item_code,items.unit_measure,items.item_description');
 		$this->db->from('purchase_details AS po_details');
 		$this->db->join('setup_items AS items', 'items.id = po_details.item_id', 'LEFT');
 		return $this->db->get()->result();

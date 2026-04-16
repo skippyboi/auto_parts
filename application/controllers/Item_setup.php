@@ -371,7 +371,7 @@ class Item_setup extends CI_Controller {
 		$this->layout->pagename = 'Item Audit Trail';
 		$this->layout->site_js = array('item_audit_trail.js');
 
-		if(count($restrictions) == 0){
+		if(!empty($restrictions)){
 			$this->layout->render('item_audit_trail_view', $data);
 		}else{
 			$this->layout->render('restriction_notice_view');
@@ -389,7 +389,7 @@ class Item_setup extends CI_Controller {
 		$this->layout->pagename = 'Item Monitoring';
 		$this->layout->site_js =array('item_monitoring.js');
 
-		if(count($restrictions) == 0)
+		if(!empty($restrictions))
 		{
 			$this->layout->render('item_monitoring_view', $data);
 		}
@@ -667,6 +667,7 @@ class Item_setup extends CI_Controller {
 
 	public function get_item_desc(){
 		$data['list'] = $this->item_setup_model->get_item_by_desc($this->input->post('item_desc'));
+		$data['list2'] = $this->item_setup_model->get_item_by_desc2($this->input->post('item_desc'));
 
 		$this->load->view('item_inquiry_table_view',$data);
 	}
@@ -715,7 +716,7 @@ class Item_setup extends CI_Controller {
 
 	    $key = "";
 	    for($i=0; $i < $length; $i++) {
-	        $key .= $keys[mt_rand(0, count($keys) - 1)];
+	        $key .= $keys[mt_rand(0, !empty($keys) - 1)];
 	    }
 	    return $key;
 	}
@@ -1067,11 +1068,11 @@ class Item_setup extends CI_Controller {
 		
 		$file_data = $upload_path . $uploaded_filename;
 
-		if ( file_exists($file_data) && ( trim($uploaded_filename) != '' && $ctr_upload ) ) { 
+		if ( file_exists($file_data) && ( $uploaded_filename != '' && $ctr_upload ) ) { 
 			$inputFileName 	= $file_data; 
 			$objPHPExcel 	= PHPExcel_IOFactory::load($inputFileName);
 			$allDataInSheet = $objPHPExcel->getActiveSheet()->toArray(null, true, true, true);
-			$arrayCount 	= count($allDataInSheet);  // Here get total count of row in that Excel sheet
+			$arrayCount 	= !empty($allDataInSheet);  // Here get total count of row in that Excel sheet
 
 			$sql = "TRUNCATE TABLE upload_item_temp;";
 			$this->db->query($sql);
@@ -1195,11 +1196,11 @@ class Item_setup extends CI_Controller {
 		
 		$file_data = $upload_path . $uploaded_filename;
 
-		if ( file_exists($file_data) && ( trim($uploaded_filename) != '' && $ctr_upload ) ) { 
+		if ( file_exists($file_data) && ( $uploaded_filename != '' && $ctr_upload ) ) { 
 			$inputFileName 	= $file_data; 
 			$objPHPExcel 	= PHPExcel_IOFactory::load($inputFileName);
 			$allDataInSheet = $objPHPExcel->getActiveSheet()->toArray(null, true, true, true);
-			$arrayCount 	= count($allDataInSheet);  // Here get total count of row in that Excel sheet
+			$arrayCount 	= !empty($allDataInSheet);  // Here get total count of row in that Excel sheet
 
 			$sql = "TRUNCATE TABLE upload_item_temp;";
 			$this->db->query($sql);
@@ -1288,7 +1289,7 @@ class Item_setup extends CI_Controller {
 		$restrictions = $this->site_m->get_result('setup_restriction',array('user_id' => $this->session->userdata('user_type'),'module' => 'ITEMSETUP'));
 
 		$data['category'] = $this->item_setup_model->get_category_data();
-		$data['brand'] = $this->item_setup_model->get_item_brands();
+		//$data['brand'] = $this->item_setup_model->get_item_brands();
 		
 		$this->layout->pagename = 'Cost of Goods Update';
 		$this->layout->site_js = array('cost_goods.js');
@@ -1353,11 +1354,11 @@ class Item_setup extends CI_Controller {
 		
 		$file_data = $upload_path . $uploaded_filename;
 
-		if ( file_exists($file_data) && ( trim($uploaded_filename) != '' && $ctr_upload ) ) { 
+		if ( file_exists($file_data) && ( $uploaded_filename != '' && $ctr_upload ) ) { 
 			$inputFileName 	= $file_data; 
 			$objPHPExcel 	= PHPExcel_IOFactory::load($inputFileName);
 			$allDataInSheet = $objPHPExcel->getActiveSheet()->toArray(null, true, true, true);
-			$arrayCount 	= count($allDataInSheet);  // Here get total count of row in that Excel sheet
+			$arrayCount 	= !empty($allDataInSheet);  // Here get total count of row in that Excel sheet
 
 			$sql = "TRUNCATE TABLE cost_goods_temp;";
 			$this->db->query($sql);

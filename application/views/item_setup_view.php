@@ -37,7 +37,7 @@
                                         <select id="category" name="category" class="col-md-7 col-xs-12 select2" style="width:200px;height:20px;margin-left:-10px;">
                                             <option value="0">Select Category</option>
                                             <?php
-                                                if(count($category) > 0){
+                                                if(!empty($category)){
                                                     foreach($category as $row){
                                             ?>
                                             <option value="<?php echo $row['id'];?>" <?php if($mode == 'EDIT'){ if($main['category_id'] == $row['id']){ ?>selected="selected"<?php }} ?>><?php echo $row['category_name'];?></option>
@@ -132,7 +132,7 @@
                                 <div class="form-group">
                                     <label class="control-label col-md-3 col-sm-3 col-xs-12" for="">Cost of Goods</label>
                                     <div class="col-md-6 col-sm-6 col-xs-12">
-                                        <input type="text" id="cost_goods" name="cost_goods" class="form-control col-md-7 col-xs-12" style="text-align:right;" value="<?php if($mode == 'EDIT'){ echo number_format($main['cost_goods'],2);}else{ echo '0.00';} ?>" placeholder="0.00">
+                                        <input type="text" id="cost_goods" name="cost_goods" class="form-control col-md-7 col-xs-12" style="text-align:right;" value="<?php if($mode == 'EDIT'){ if($main['cost_goods'] == null){ echo '0.00';}else { echo number_format($main['cost_goods'],2); } }else{ echo '0.00';} ?>" placeholder="0.00">
                                     </div>
                                 </div>
 
@@ -387,7 +387,7 @@
                                 <select id="category2" class="form-group col-md-7 col-xs-12 select2" style="width:200px;">
                                     <option value="0">Select Category</option>
                                     <?php
-                                        if(count($category) > 0){
+                                        if(!empty($category)){
                                             foreach($category as $row){
                                     ?>
                                     <option value="<?php echo $row['id'];?>"><?php echo $row['category_name'];?></option>
@@ -402,7 +402,7 @@
                                 <select id="brnd" class="form-group col-md-7 col-xs-12 select2" style="width:150px;">
                                     <option value="">Select Brand</option>
                                     <?php
-                                        if(count($brand) > 0){
+                                        if(!empty($brand)){
                                             foreach($brand as $row){
                                     ?>
                                     <option value="<?php echo $row['brand']; ?>"><?php echo $row['brand'];?></option>

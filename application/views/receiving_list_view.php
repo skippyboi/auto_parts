@@ -8,8 +8,8 @@
 					<h3 class="col-left"><?php echo $this->layout->pagename;?></h3>
 					<div class="form-group">
 						<label class="col-md-10 col-sm-3 col-xs-12 col-right text-right" style="padding: 0px;">
-							<!-- <a href="<?php echo base_url(); ?>index.php/home/receiving_transfers"><button type="button" id="btn-receiving-transfer" class="btn btn-round btn-primary"> RECEIVING TRANSFER (<?php echo count($pending_receiving_transfers); ?>) </button></a>
-							<a href="<?php echo base_url(); ?>index.php/home/receiving_po"><button type="button" id="btn-receiving-po" class="btn btn-round btn-primary"> RECEIVING PO (<?php echo count($pending_receiving_po); ?>) </button></a> -->
+							<!-- <a href="<?php echo base_url(); ?>index.php/home/receiving_transfers"><button type="button" id="btn-receiving-transfer" class="btn btn-round btn-primary"> RECEIVING TRANSFER (<?php echo count($pending_receiving_transfers); ?>) </button></a> -->
+							<a href="<?php echo base_url(); ?>index.php/home/receiving_po"><button type="button" id="btn-receiving-po" class="btn btn-round btn-primary"> RECEIVING PO (<?php echo count($pending_receiving_po); ?>) </button></a>
 							<a href="<?php echo base_url(); ?>index.php/home/create_receiving"><button type="button" id="btn-create-receiving" class="btn btn-round btn-primary"> CREATE RECEIVING </button></a>
 						</label>
 					</div>

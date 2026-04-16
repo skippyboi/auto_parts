@@ -101,7 +101,15 @@ class CI_Exceptions {
 	 */
 	public function log_exception($severity, $message, $filepath, $line)
 	{
-		$severity = isset($this->levels[$severity]) ? $this->levels[$severity] : $severity;
+		/*$severity = isset($this->levels[$severity]) ? $this->levels[$severity] : $severity;*/
+
+		$severity = "";
+		if(isset($this->levels[$severity])){
+			$severity = $this->levels[$severity];
+		}else{
+			$severity = $severity;
+		}
+
 		log_message('error', 'Severity: '.$severity.' --> '.$message.' '.$filepath.' '.$line);
 	}
 

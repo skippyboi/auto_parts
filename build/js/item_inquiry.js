@@ -29,7 +29,7 @@ $(document).ready(function(){
             $.post(base_url+'item_setup/get_item_desc',{item_desc:item_desc},function(response){
                 $.fancybox.hideLoading();
                 $('#item_table').html(response).promise().done(function(){
-                    $('#item_datatable').DataTable({keys:true});
+                    $('#item_datatable').DataTable();
                 });
             });
         }

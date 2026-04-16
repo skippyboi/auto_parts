@@ -75,7 +75,7 @@ $query_builder = TRUE;
 
 $db['default'] = array(
 	'dsn'	=> '',
-	'hostname' => '192.168.1.3',
+	'hostname' => 'localhost',
 	'username' => 'skippyboi',
 	'password' => 'punisher',
 	'database' => 'auto_parts',

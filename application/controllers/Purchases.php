@@ -30,6 +30,8 @@ class Purchases extends CI_Controller {
 	public function create_po() { 
 		$data['setup_suppliers'] = $this->site_m->get_result('setup_suppliers', array('status' => 'ACTIVE'));
 		$data['setup_branches'] = $this->site_m->get_result('setup_branches', array('status' => 'ACTIVE'));
+		$data['session_supplier'] = $this->site_m->get_row('setup_branches',array('id' => $this->session->userdata('branch_id')));
+		$data['mode_type'] = "Purchase Order";
 		
 		$this->layout->pagename = 'Purchase Order';
 		$this->layout->site_js = array('purchase-order-js.js');
@@ -143,7 +145,8 @@ class Purchases extends CI_Controller {
 		if ( count($po_main) ) { 
 			// Update PO table.
 			$update_po = array( 
-				'status' => 'CANCELLED', 
+				'status' => 'CANCELLED',
+				'receiving_status' => 'CANCELLED', 
 				'approved_by' => $this->session->userdata('userid'), 
 				'date_updated' => date('Y-m-d H:i:s')
 			);
@@ -151,6 +154,10 @@ class Purchases extends CI_Controller {
 				'id' => $po_id
 			);
 			$this->site_m->update('purchases', $update_po, $where_po);
+
+			$this->db->where('trans_id',$po_id);
+			$this->db->where('trans_type','PURCHASE');
+			$this->db->delete('supplier_ledger');
 
 			//event logs
 			$arg = array(
@@ -175,13 +182,24 @@ class Purchases extends CI_Controller {
 		
 		$supplier_id = trim($this->input->post('supplier'));
 		$branch_id_to = trim($this->input->post('branch_to'));
-		$trans_type = trim($this->input->post('trans_type'));
+		$trans_type = trim($this->input->post('mode'));
 		$remarks = trim($this->input->post('remarks'));
 		$requested_by = trim($this->input->post('requested_by'));
-		$delivery_date = trim($this->input->post('delivery_date'));
-		$delivery_date = ( $delivery_date != '' ) ? date('Y-m-d', strtotime($delivery_date)) : '';
+		/*$delivery_date = trim($this->input->post('delivery_date'));
+		$delivery_date = ( $delivery_date != '' ) ? date('Y-m-d', strtotime($delivery_date)) : '';*/
+
 		
-		$sess_poitems_list = ( !is_null($this->session->userdata('po_items')) ) ? $this->session->userdata('po_items') : array();
+		$sess_poitems_list = ( !is_null($this->input->post('data')) ) ? json_decode($this->input->post('data'),true) : array();
+
+		$this->db->select("*");
+		$this->db->from("setup_suppliers");
+		$this->db->where('id',$supplier_id);
+		$result = $this->db->get();
+
+		$supplier_name = "";
+		foreach($result->result_array() as $row){
+			$supplier_name = $row['supplier_name'];
+		}
 		
 		$ctr = false;
 		$msg = '';
@@ -190,8 +208,8 @@ class Purchases extends CI_Controller {
 		// ===== FORM VALIDATIONS =====
 		if ( $supplier_id == '' ) { array_push($errors, 'Please specify supplier.'); }
 		if ( $branch_id_to == '' ) { array_push($errors, 'Please specify branch.'); }
-		if ( $delivery_date == '' ) { array_push($errors, 'Please specify delivery date.'); } 
-		else if ( strtotime($delivery_date) < strtotime(date('Y-m-d')) ) { array_push($errors, 'Delivery date is invalid.'); }
+		/*if ( $delivery_date == '' ) { array_push($errors, 'Please specify delivery date.'); } 
+		else if ( strtotime($delivery_date) < strtotime(date('Y-m-d')) ) { array_push($errors, 'Delivery date is invalid.'); }*/
 		if ( !count($sess_poitems_list) ) { array_push($errors, 'There are no PO items.'); }
 		
 		if ( count($errors) ) { 
@@ -204,7 +222,7 @@ class Purchases extends CI_Controller {
 				'supplier_id' => $supplier_id, 
 				'branch_id_to' => $branch_id_to, 
 				'branch_id_from' => $logged_userinfo->branch_id, 
-				'delivery_date' => $delivery_date, 
+				'delivery_date' => date('Y-m-d'), 
 				'trans_type' => $trans_type,
 				'remarks' => $remarks,
 				'requested_by' => $requested_by, 
@@ -221,19 +239,14 @@ class Purchases extends CI_Controller {
 				
 				$po_details = array();
 				foreach ( $sess_poitems_list AS $po_item ) { 
-					$total_price = doubleval($po_item['po_price']) * doubleval($po_item['qty']);
-					$misc_name = "";
-					if($po_item['misc_item'] == 'YES'){
-						$misc_name = $po_item['item_name'];
-					}
+					$total_price = doubleval(str_replace(',','',$po_item['price'])) * doubleval($po_item['qty']);
 					$ctr_po_details = array( 
 						'purchase_id' => $po_id, 
 						'item_id' => $po_item['item_id'], 
 						'qty' => $po_item['qty'], 
-						'po_price' => $po_item['po_price'], 
+						'po_price' => str_replace(',','',$po_item['price']), 
 						'total_price' => $total_price, 
-						'date_added' => date('Y-m-d H:i:s'),
-						'remarks' => $misc_name
+						'date_added' => date('Y-m-d H:i:s')
 					);
 					
 					$total_amount += $total_price;
@@ -249,7 +262,7 @@ class Purchases extends CI_Controller {
 
 				$po_number = "";
 				foreach($query->result_array() as $row){
-					$po_number = 'PO-'.date('m').'-'.$row['po_no'].'-'.date('Y').'-'.$this->session->userdata('branch_id');
+					$po_number = 'PO-'.date('m').'-'.$row['po_no'].'-'.date('Y').'-'.$branch_id_to;
 				}
 
 				$update_podata = array( 
@@ -261,7 +274,21 @@ class Purchases extends CI_Controller {
 				);
 				$this->site_m->update('purchases', $update_podata, $update_where);
 				
-				$this->session->unset_userdata('po_items');
+				//$this->session->unset_userdata('po_items');
+
+				$ledger = array(
+					'trans_id' => $po_id,
+					'trans_no' => $po_number,
+					'trans_date' => date('Y-m-d'),
+					'trans_type' => 'PURCHASE',
+					'supplier_id' => $supplier_id,
+					'supplier_name' => $supplier_name,
+					'branch_id' => $branch_id_to,
+					'debit' => $total_amount,
+					'credit' => '0',
+					'balance' => $total_amount
+				);
+				$this->db->insert('supplier_ledger',$ledger);
 
 				//event logs
 				$arg = array(
@@ -280,34 +307,31 @@ class Purchases extends CI_Controller {
 			$msg = 'Purchase Order has been successfully created.';
 		}
 		
-		$response = array( 
+		/*$response = array( 
 			'ctr' => $ctr, 
 			'msg' => $msg
 		);
 		
-		echo json_encode($response);
+		echo json_encode($response);*/
+
+		echo $ctr;
 	}
 	
-	public function process_updatepo($po_id) { 
+	public function process_updatepo() { 
 		if ( !$this->input->is_ajax_request() ) { exit('Invalid Access!...'); }
-		
-		$po_details = $this->purchases_m->get_po_details($po_id);
-		$po_data = $this->site_m->get_row('purchases', array('id' => $po_id));
-			
-		$po_receiving_status = $po_data->receiving_status;
-		$po_status = $po_data->status;
+
+		$po_id = $this->input->post('po_id');
 		
 		$user_id = $this->session->userdata('userid');
 		$logged_userinfo = $this->users_m->get_userinfo($user_id);
 		
-		$supplier_id = trim($this->input->post('supplier'));
-		$branch_id_to = trim($this->input->post('branch_to'));
-		$remarks = trim($this->input->post('remarks'));
-		$requested_by = trim($this->input->post('requested_by'));
-		$delivery_date = trim($this->input->post('delivery_date'));
-		$delivery_date = ( $delivery_date != '' ) ? date('Y-m-d', strtotime($delivery_date)) : '';
+		$supplier_id = $this->input->post('supplier');
+		$supplier_name = $this->input->post('supplier_name');
+		$branch_id_to = $this->input->post('branch_to');
+		$total_amount = str_replace(',','',$this->input->post('total_amount'));
+		
 
-		$sess_poitems_list = ( !is_null($this->session->userdata('po_items')) ) ? $this->session->userdata('po_items') : array();
+		$sess_poitems_list = ( !is_null($this->input->post('data')) ) ? json_decode($this->input->post('data'),true) : array();
 		
 		$ctr = false;
 		$msg = '';
@@ -316,14 +340,6 @@ class Purchases extends CI_Controller {
 		// ===== FORM VALIDATIONS =====
 		if ( $supplier_id == '' ) { array_push($errors, 'Please specify supplier.'); }
 		if ( $branch_id_to == '' ) { array_push($errors, 'Please specify branch.'); }
-		if ( $delivery_date == '' ) { array_push($errors, 'Please specify delivery date.'); } 
-		//else if ( strtotime($delivery_date) < strtotime(date('Y-m-d')) ) { array_push($errors, 'Delivery date is invalid.'); }
-		if ( !count($po_details) ) { array_push($errors, 'There are no PO items.'); }
-		if ( !count($sess_poitems_list) ) { array_push($errors, 'There are no PO items.'); }
-		
-		if ( ( $po_receiving_status != '' ) && (strtoupper($po_receiving_status) == 'FULL' || strtoupper($po_receiving_status) == 'PARTIAL') ) { 
-			array_push($errors, "It seems this PO has already been APPROVED\nYou can't modify approved purchases."); 
-		}
 		
 		if ( count($errors) ) { 
 			foreach ( $errors AS $error ) { 
@@ -333,30 +349,43 @@ class Purchases extends CI_Controller {
 		else { 
 			$update_data = array( 
 				'supplier_id' => $supplier_id, 
-				'branch_id_to' => $branch_id_to, 
-				'delivery_date' => $delivery_date, 
-				'remarks' => $remarks,
-				'requested_by' => $requested_by, 
+				'branch_id_to' => $branch_id_to,  
 				'modified_by' => $logged_userinfo->id, 
-				'date_updated' => date('Y-m-d H:i:s')
+				'date_updated' => date('Y-m-d H:i:s'),
+				'total_amount' => $total_amount
 			);
 			$this->site_m->update('purchases', $update_data, array('id' => $po_id));
 
-			$this->db->select("SUM(total_price) AS 'total_price'");
-			$this->db->from('purchase_details');
 			$this->db->where('purchase_id',$po_id);
-			$query = $this->db->get();
-
-			$total_price = 0;
-			foreach($query->result_array() as $row){
-				$total_price = $row['total_price'];
-			}
-
-			$update = array(
-						'total_amount' => $total_price
+			$this->db->delete('purchase_details');
+				
+			$po_details = array();
+			foreach ( $sess_poitems_list AS $po_item ) { 
+				$total_price = doubleval(str_replace(',','',$po_item['price'])) * doubleval($po_item['qty']);
+				$ctr_po_details = array( 
+					'purchase_id' => $po_id, 
+					'item_id' => $po_item['item_id'], 
+					'qty' => $po_item['qty'], 
+					'po_price' => str_replace(',','',$po_item['price']), 
+					'total_price' => $total_price, 
+					'date_added' => date('Y-m-d H:i:s')
 				);
-			$this->site_m->update('purchases',$update,array('id' => $po_id));
+				array_push($po_details, $ctr_po_details);
+			}
+			
+			$this->site_m->insert_batch('purchase_details', $po_details);
 
+			$ledger = array(
+				'supplier_id' => $supplier_id,
+				'supplier_name' => $supplier_name,
+				'branch_id' => $branch_id_to,
+				'debit' => $total_amount,
+				'credit' => '0',
+				'balance' => $total_amount
+			);
+			$this->db->where('trans_id',$po_id);
+			$this->db->where('trans_type','PURCHASE');
+			$this->db->update('supplier_ledger',$ledger);			
 
 			//event logs
 			$arg = array(
@@ -374,12 +403,14 @@ class Purchases extends CI_Controller {
 			$ctr = true;
 		}
 		
-		$response = array( 
+		/*$response = array( 
 			'ctr' => $ctr, 
 			'msg' => $msg
 		);
 		
-		echo json_encode($response);
+		echo json_encode($response);*/
+
+		echo $ctr;
 	}
 	
 	public function process_delete_poitem($type='') { 
@@ -699,7 +730,7 @@ class Purchases extends CI_Controller {
 					'index' => $pdetail->id, 
 					'item_id' => $pdetail->item_id, 
 					'item_code' => $pdetail->item_code, 
-					'item_name' => $pdetail->item_name, 
+					'item_name' => $pdetail->item_description, 
 					'po_price' => $pdetail->po_price, 
 					'qty' => $pdetail->qty, 
 					'total_price' => $pdetail->total_price
@@ -710,8 +741,9 @@ class Purchases extends CI_Controller {
 			$poitems_list = ( !is_null($this->session->userdata('po_items')) ) ? $this->session->userdata('po_items') : array(); 
 		}
 		
+		$data['mode_type'] = $this->input->get('mode_type');
 		$data['poitems_list'] = $poitems_list;
-		
+
 		$this->load->view('ajax_request_pages/ajax_po_items_view', $data);
 	}
 	

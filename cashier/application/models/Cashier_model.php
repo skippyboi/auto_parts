@@ -11,6 +11,7 @@ class Cashier_model extends CI_Model {
 				FROM cashier_main 
 				WHERE trans_date BETWEEN '{$datefrom}' AND '{$dateto}'
 				AND status = 'ACTIVE'
+				AND type = 'ORDER'
 				AND branch_id = '{$branch_id}'";
 		$result = $this->db->query($sql);
 
@@ -46,6 +47,26 @@ class Cashier_model extends CI_Model {
 				AND mode = '{$mode}'
 				AND branch_id = '{$branch_id}'
 				AND status = 'ACTIVE'";
+		$result = $this->db->query($sql);
+
+		if($result->num_rows() > 0){
+			return $result->result_array();
+		}
+	}
+
+	public function get_po_list(){
+		$branch_id = $this->session->userdata('branch_id');
+
+		$sql = "SELECT 
+					*,
+					(SELECT supplier_name FROM setup_suppliers WHERE setup_suppliers.id = purchases.supplier_id) 'supplier_name',
+					(SELECT branch_name FROM setup_branches WHERE setup_branches.id = purchases.branch_id_to) 'branch_name',
+					(SELECT CONCAT(lastname,', ',firstname) FROM setup_users WHERE setup_users.id = purchases.prepared_by) 'prepared_by_name' 
+				FROM purchases 
+				WHERE payment_status IN ('UNPAID','PARTIAL')
+				AND branch_id_to = '{$branch_id}'
+				AND status = 'APPROVED'
+				AND receiving_status <> 'PENDING'";
 		$result = $this->db->query($sql);
 
 		if($result->num_rows() > 0){
@@ -105,7 +126,8 @@ class Cashier_model extends CI_Model {
 				'amount_paid' => $amount_paid,
 				'change' => $change,
 				'payment_method' => $payment_method,
-				'check_no' => $check_no
+				'check_no' => $check_no,
+				'type' => 'ORDER'
 			);
 			$this->db->insert('cashier_main',$main);
 
@@ -178,11 +200,36 @@ class Cashier_model extends CI_Model {
 				'customer_name' => $customer_name,
 				'branch_id' => $branch_id,
 				'debit' => '0',
-				'credit' => $due
+				'credit' => $amount_paid,
+				'balance' => '0'
 			);
 			$this->db->insert('customer_ledger',$ledger);
 
-			$sql = "UPDATE order_main SET payment_status = 'PAID' WHERE id = '{$order_id}'";
+			$sql = "UPDATE customer_ledger SET balance = ROUND(balance - '{$amount_paid}',2) WHERE trans_id = '{$order_id}' AND trans_type = 'ORDER'";
+			$this->db->query($sql);
+
+			$this->db->select("total");
+			$this->db->from("order_main");
+			$this->db->where("id",$order_id);
+			$result = $this->db->get();
+
+			$tot = 0;
+			foreach($result->result_array() as $row){
+				$tot = $row['total'];
+			}
+
+			$payment_status = "UNPAID";
+			if($tot == $amount_paid){
+				$payment_status = "PAID";
+			}elseif($amount_paid > $tot){
+				$payment_status = 'PAID';
+			}elseif($amount_paid < $tot){
+				$payment_status = 'PARTIAL';
+			}elseif($amount_paid == '0' || $amount_paid == '0.00'){
+				$payment_status = "UNPAID";
+			}
+
+			$sql = "UPDATE order_main SET payment_status = '{$payment_status}' WHERE id = '{$order_id}'";
 			$this->db->query($sql);
 
 			return $id;
@@ -443,7 +490,7 @@ class Cashier_model extends CI_Model {
 	}
 
 	public function get_total_sales($branch_id,$datefrom,$dateto){
-		$sql = "SELECT SUM(due) 'total_sales' FROM cashier_main WHERE status = 'ACTIVE' AND trans_date BETWEEN '{$datefrom}' AND '{$dateto}' AND branch_id = '{$branch_id}'";
+		$sql = "SELECT SUM(due) 'total_sales' FROM cashier_main WHERE status = 'ACTIVE' AND trans_date BETWEEN '{$datefrom}' AND '{$dateto}' AND branch_id = '{$branch_id}' AND type = 'ORDER'";
 		$result = $this->db->query($sql);
 
 		if($result->num_rows() > 0){
@@ -484,6 +531,223 @@ class Cashier_model extends CI_Model {
 
 		if($result->num_rows() > 0){
 			return $result->result_array();
+		}
+	}
+
+	public function get_po_main_id($id){
+		$this->db->select("*,(SELECT CONCAT(lastname,', ',firstname) FROM setup_users WHERE setup_users.id = purchases.prepared_by) 'prepared',DATE_FORMAT(trans_date,'%m/%d/%Y') 'po_date',(SELECT supplier_name FROM setup_suppliers WHERE setup_suppliers.id = purchases.supplier_id) 'supplier_name'");
+		$this->db->from('purchases');
+		$this->db->where('id',$id);
+		$result = $this->db->get();
+
+		if($result->num_rows() > 0){
+			return $result->row_array();
+		}
+	}
+
+	public function get_po_detail_id($id){
+		$this->db->select("*,(SELECT item_description FROM setup_items WHERE setup_items.id = purchase_details.item_id) 'item_name'");
+		$this->db->from('purchase_details');
+		$this->db->where('purchase_id',$id);
+		$result = $this->db->get();
+
+		if($result->num_rows() > 0){
+			return $result->result_array();
+		}
+	}
+
+	public function cashier_po_save($arg){
+		$po_id = $arg['po_id'];
+		$or_no = $arg['or_no'];
+		$data = $arg['data'];
+		$supplier_id = $arg['supplier_id'];
+		$supplier_name = $arg['supplier_name'];
+		$total_amount = $arg['total_amount'];
+		$branch_id = $this->session->userdata('branch_id');
+		$discount = $arg['discount'];
+		$due = $arg['due'];
+		$amount_paid = $arg['amount_paid'];
+		$change = $arg['change'];
+		$mode = 0;
+		$branch_code = "";
+		$prepared_by = $this->session->userdata('userid');
+		$payment_method = $arg['payment_method'];
+		$check_no = $arg['check_no'];
+
+		$this->db->select('mode,branch_code');
+		$this->db->from('setup_branches');
+		$this->db->where('id',$branch_id);
+		$this->db->where('status','ACTIVE');
+		$result = $this->db->get();
+
+		foreach($result->result_array() as $row){
+			$mode = $row['mode'];
+			$branch_code = $row['branch_code'];
+		}
+
+		$main = array(
+			'po_id' => $po_id,
+			'or_no' => $or_no,
+			'branch_id' => $branch_id,
+			'trans_date' => date('Y-m-d'),
+			'supplier_id' => $supplier_id,
+			'customer_name' => $customer_name,
+			'total' => $total_amount,
+			'discount' => $discount,
+			'due' => $due,
+			'amount_paid' => $amount_paid,
+			'change' => $change,
+			'payment_method' => $payment_method,
+			'check_no' => $check_no,
+			'type' => 'PO'
+		);
+		$this->db->insert('cashier_main',$main);
+
+		$id = $this->db->insert_id();
+
+		$trans_no = 'CSHR'.str_pad($id,6,'0',STR_PAD_LEFT);
+
+		$update = array(
+			'trans_no' => $trans_no
+		);
+		$this->db->where('id',$id);
+		$this->db->update('cashier_main',$update);
+
+		if(!empty($data)){
+			foreach($data as $row){
+				$item_id = $row['item_id'];
+				$qty = str_replace(',','',$row['qty']);
+				$desc = $row['desc'];
+				$price = str_replace(',','',$row['price']);
+				$amount = str_replace(',','',$row['amount']);
+
+				$details = array(
+					'cashier_id' => $id,
+					'order_id' => $order_id,
+					'item_id' => $item_id,
+					'qty' => $qty,
+					'price' => $price,
+					'amount' => $amount
+				);
+				$this->db->insert('cashier_details',$details);
+			}
+		}
+
+		$ledger = array(
+			'trans_id' => $id,
+			'trans_no' => $trans_no,
+			'trans_date' => date('Y-m-d'),
+			'trans_type' => 'CASHIER',
+			'supplier_id' => $supplier_id,
+			'supplier_name' => $supplier_name,
+			'branch_id' => $branch_id,
+			'debit' => '0',
+			'credit' => $amount_paid,
+			'balance' => '0'
+		);
+		$this->db->insert('supplier_ledger',$ledger);
+
+		$sql = "UPDATE supplier_ledger SET balance = ROUND(balance - '{$amount_paid}',2) WHERE trans_id = '{$po_id}' AND trans_type = 'PURCHASE'";
+		$this->db->query($sql);
+
+		$this->db->select("total_amount");
+		$this->db->from("purchases");
+		$this->db->where("id",$po_id);
+		$result = $this->db->get();
+
+		$tot = 0;
+		foreach($result->result_array() as $row){
+			$tot = $row['total_amount'];
+		}
+
+		$payment_status = "UNPAID";
+		if($tot == $amount_paid){
+			$payment_status = "PAID";
+		}elseif($amount_paid > $tot){
+			$payment_status = 'PAID';
+		}elseif($amount_paid < $tot){
+			$payment_status = 'PARTIAL';
+		}elseif($amount_paid == '0' || $amount_paid == '0.00'){
+			$payment_status = "UNPAID";
+		}
+
+		$sql = "UPDATE purchases SET payment_status = '{$payment_status}' WHERE id = '{$po_id}'";
+		$this->db->query($sql);
+
+		return $id;
+	}
+
+	public function get_cashier_list_po($branch_id,$datefrom,$dateto) { 
+		$sql = "SELECT 
+					*,
+					(SELECT trans_no FROM purchases WHERE purchases.id = cashier_main.po_id) 'po_no',
+					(SELECT payment_status FROM purchases WHERE purchases.id = cashier_main.po_id) 'payment_status' 
+				FROM cashier_main 
+				WHERE trans_date BETWEEN '{$datefrom}' AND '{$dateto}'
+				AND status = 'ACTIVE'
+				AND type = 'PO'
+				AND branch_id = '{$branch_id}'";
+		$result = $this->db->query($sql);
+
+		if($result->num_rows() > 0){
+			return $result->result_array();
+		}
+	}
+
+	public function get_total_purchased($branch_id,$datefrom,$dateto){
+		$sql = "SELECT SUM(due) 'total_sales' FROM cashier_main WHERE status = 'ACTIVE' AND trans_date BETWEEN '{$datefrom}' AND '{$dateto}' AND branch_id = '{$branch_id}' AND type = 'PO'";
+		$result = $this->db->query($sql);
+
+		if($result->num_rows() > 0){
+			foreach($result->result_array() as $row){
+				return $row['total_sales'];
+			}
+		}
+	}
+
+	public function get_total_punpaid($branch_id,$datefrom,$dateto){
+		$sql = "SELECT SUM(total_amount) 'total_unpaid' FROM purchases WHERE status = 'APPROVED' AND trans_date BETWEEN '{$datefrom}' AND '{$dateto}' AND branch_id_to = '{$branch_id}' AND payment_status = 'UNPAID'";
+		$result = $this->db->query($sql);
+
+		if($result->num_rows() > 0){
+			foreach($result->result_array() as $row){
+				return $row['total_unpaid'];
+			}
+		}
+	}
+
+	public function get_total_disbursed($branch_id,$datefrom,$dateto){
+		$sql = "SELECT SUM(total_amount) 'total_ordered' FROM purchases WHERE status = 'APPROVED' AND trans_date BETWEEN '{$datefrom}' AND '{$dateto}' AND branch_id_to = '{$branch_id}'";
+		$result = $this->db->query($sql);
+
+		if($result->num_rows() > 0){
+			foreach($result->result_array() as $row){
+				return $row['total_ordered'];
+			}
+		}
+	}
+
+	public function get_supplier_ledger($id){
+		$this->db->select("*");
+		$this->db->from('supplier_ledger');
+		$this->db->where('supplier_id',$id);
+		$this->db->where('branch_id',$this->session->userdata('branch_id'));
+		$result = $this->db->get();
+
+		if($result->num_rows() > 0){
+			return $result->result_array();
+		}
+	}
+
+	public function get_supplier_balance($supplier_id){
+		$branch_id = $this->session->userdata('branch_id');
+		$sql = "SELECT (SUM(debit) - SUM(credit)) 'balance' FROM supplier_ledger WHERE supplier_id = '{$supplier_id}' AND branch_id = '{$branch_id}'";
+		$result = $this->db->query($sql);
+
+		if($result->num_rows() > 0){
+			foreach($result->result_array() as $row){
+				return $row['balance'];
+			}
 		}
 	}
 }

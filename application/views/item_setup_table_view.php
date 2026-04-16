@@ -48,9 +48,9 @@
             <td style="text-align:right;display:none;"><?php if(empty($row['cash_si_price'])){ echo '0.00'; }else{ echo number_format(round($row['cash_si_price'],2),2); } ?></td>
             <td style="text-align:right;display:none;"><?php if(empty($row['cash_dr_price'])){ echo '0.00'; }else{ echo number_format(round($row['cash_dr_price'],2),2); } ?></td>
             <td style="text-align:right;display:none;"><?php if(empty($row['bundled_price'])){ echo '0.00'; }else{ echo number_format(round($row['bundled_price'],2),2); } ?></td>
-            <td style="text-align:right;"><?php echo number_format($row['unit_price'],2);?></td>
+            <td style="text-align:right;"><?php if(empty($row['unit_price'])){ echo '0.00'; }else{ echo number_format($row['unit_price'],2); } ?></td>
             <?php if($this->session->userdata('user_type') == '1'){ ?>
-            <td style="text-align:right;"><?php echo number_format($row['cost_goods'],2);?></td>
+            <td style="text-align:right;"><?php if(empty($row['cost_goods'])){ echo '0.00'; }else{ echo number_format($row['cost_goods'],2); } ?></td>
             <td><?php echo $row['supplier'];?></td>
             <?php } ?>
             <td style="text-align:center;">

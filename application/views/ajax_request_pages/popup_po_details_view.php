@@ -34,7 +34,7 @@
 		   <?php foreach ( $po_details AS $po ) { ?>
 				<tr>
 					<td><?php echo $po->id; ?></td>
-					<td><?php if(!empty($po->remarks)){ echo $po->remarks; }else{ echo $po->item_name; } ?></td>
+					<td><?php if(!empty($po->remarks)){ echo $po->remarks; }else{ echo $po->item_description; } ?></td>
 					<td class="text-right"><?php echo number_format($po->po_price, 2, '.', ','); ?></td>
 					<td class="text-right"><?php echo $po->qty; ?></td>
 					<td class="text-right"><?php echo number_format($po->total_price, 2, '.', ','); ?></td>

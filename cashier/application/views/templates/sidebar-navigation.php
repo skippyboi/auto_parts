@@ -36,9 +36,13 @@
 				<ul class="nav side-menu">
 				
 					<li><a href="<?php echo site_url('index.php/customer_setup');?>"><i class="fa fa-gear"></i> Customer Setup </a></li>
-					<li><a href="<?php echo base_url(); ?>index.php/home/create_cashier"><i class="fa fa-cubes"></i> Create Cashiering </a></li>
-					<li><a href="<?php echo base_url(); ?>index.php/home/cashier_list"><i class="fa fa-cubes"></i> Transaction List </a></li>
+					<li><a href="<?php echo site_url('index.php/supplier_setup');?>"><i class="fa fa-gear"></i> Supplier Setup </a></li>
+					<li><a href="<?php echo base_url(); ?>index.php/home/create_cashier"><i class="fa fa-cubes"></i> Create Cashiering (ORDER) </a></li>
+					<li><a href="<?php echo base_url(); ?>index.php/home/create_cashier_po"><i class="fa fa-cubes"></i> Create Cashiering (PO) </a></li>
+					<li><a href="<?php echo base_url(); ?>index.php/home/cashier_list"><i class="fa fa-cubes"></i> Transaction List (ORDER) </a></li>
+					<li><a href="<?php echo base_url(); ?>index.php/home/cashier_list_po"><i class="fa fa-cubes"></i> Transaction List (PO) </a></li>
 					<li><a href="<?php echo base_url(); ?>index.php/home/customer_ledger"><i class="fa fa-bars"></i> Customer Ledger </a></li>
+					<li><a href="<?php echo base_url(); ?>index.php/home/supplier_ledger"><i class="fa fa-bars"></i> Supplier Ledger </a></li>
 					<li><a href="<?php echo base_url(); ?>index.php/home/z_reading"><i class="fa fa-bars"></i> Z Reading </a></li>
 					<li><a href="<?php echo base_url(); ?>index.php/home/statement_account"><i class="fa fa-bars"></i> Statement of Account </a></li>
 				

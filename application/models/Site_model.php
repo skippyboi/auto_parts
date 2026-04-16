@@ -32,7 +32,7 @@ class Site_model extends CI_Model {
 	}
 	
 	public function get_result( $table, $where = array() ) { 
-		if ( count($where) ) $this->db->where($where); 
+		if ( !empty($where) ) $this->db->where($where); 
 		return $this->db->get($table)->result();
 	}
 

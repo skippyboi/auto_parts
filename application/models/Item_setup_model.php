@@ -1,5 +1,7 @@
 <?php
-ini_set('memory_limit', '1G'); 
+ini_set('memory_limit', '1G');
+ini_set('max_allowed_packet','9999999999');
+ini_set('max_execution_time','9999999999'); 
 defined('BASEPATH') OR exit('No direct script access allowed');
 
 class Item_setup_model extends CI_Model {
@@ -774,7 +776,7 @@ class Item_setup_model extends CI_Model {
 	public function get_item_by_desc($keyword){
 		$year = date('Y');
 
-		$sql = "SELECT 
+		/*$sql = "SELECT 
 					id,
 					item_code,
 					item_name,
@@ -875,33 +877,10 @@ class Item_setup_model extends CI_Model {
 							z.unit_price,
 							z.category
 						FROM (
-							SELECT
-								setup_items.id,
-								setup_items.item_code,
-								setup_items.item_name,
-								setup_items.item_description,
-								setup_items.unit_measure,
-								setup_items.brand,
-								setup_items.position,
-								setup_items.model,
-								setup_items.year,
-								setup_items.oem_no,
-								setup_items.size,
-								setup_items.reorder_level,
-								(SUM(inventory_stock_card.in_qty) - SUM(inventory_stock_card.out_qty)) 'qty',
-								inventory_stock_card.bin_location,
-								inventory_stock_card.mode ,
-								unit_price,
-								(SELECT category_name FROM setup_category WHERE setup_items.category_id = setup_category.id) AS 'category'
-							FROM inventory_stock_card
-							LEFT JOIN setup_items
-							ON (inventory_stock_card.item_id = setup_items.id)
-							WHERE setup_items.status = 'ACTIVE'
-							AND setup_items.item_description LIKE '%{$keyword}%'
-							GROUP BY inventory_stock_card.item_id,inventory_stock_card.bin_location)z
+							)z
 					)m
-				)a";
-		/*$sql = "SELECT
+				)a";*/
+		$sql = "SELECT
 					setup_items.id,
 					setup_items.item_code,
 					setup_items.item_name,
@@ -914,29 +893,54 @@ class Item_setup_model extends CI_Model {
 					setup_items.oem_no,
 					setup_items.size,
 					setup_items.reorder_level,
-					setup_items.status,
-					(SELECT (SUM(inventory_stock_card.in_qty) - SUM(inventory_stock_card.out_qty)) FROM inventory_stock_card WHERE inventory_stock_card.item_id = setup_items.id GROUP BY inventory_stock_card.mode) 'qty',
-					(SELECT bin_location FROM inventory_stock_card WHERE inventory_stock_card.item_id = setup_items.id GROUP BY inventory_stock_card.mode) 'bin_location',
-					(SELECT mode FROM inventory_stock_card WHERE inventory_stock_card.item_id = setup_items.id GROUP BY inventory_stock_card.mode) 'mode',
-					setup_items.unit_price,
-					(SELECT category_name FROM setup_category WHERE setup_items.category_id = setup_category.id) 'category'
-				FROM setup_items
-				WHERE setup_items.item_description LIKE '%{$keyword}%'
-				AND setup_items.status = 'ACTIVE'";*/
-
-		/*$sql = "SELECT
-					*,
-					(SELECT category_name FROM setup_category WHERE setup_items.category_id = setup_category.id) 'category'
-				FROM setup_items
-				WHERE item_description LIKE '%{$keyword}%'
-				AND status = 'ACTIVE'";*/
-		$result = $this->db->query($sql);
+					(SUM(inventory_stock_card.in_qty) - SUM(inventory_stock_card.out_qty)) 'qty',
+					inventory_stock_card.bin_location,
+					inventory_stock_card.mode ,
+					unit_price,
+					(SELECT category_name FROM setup_category WHERE setup_items.category_id = setup_category.id) AS 'category'
+				FROM inventory_stock_card
+				LEFT JOIN setup_items
+				ON (inventory_stock_card.item_id = setup_items.id)
+				WHERE setup_items.status = 'ACTIVE'
+				AND setup_items.item_description LIKE '%{$keyword}%'
+				GROUP BY inventory_stock_card.item_id,inventory_stock_card.bin_location";
+		$query = $this->db->query($sql);
 
 		/*print_r($sql);*/
 
-		if($result->num_rows() > 0)
+		if($query->num_rows() > 0)
 		{
-			return $result->result_array();
+			return $query->result_array();
+		}
+	}
+
+	public function get_item_by_desc2($keyword){
+		$sql = "SELECT
+					id,
+					item_code,
+					item_name,
+					item_description,
+					unit_measure,
+					brand,
+					position,
+					model,
+					YEAR,
+					oem_no,
+					size,
+					reorder_level,
+					'' AS 'qty',
+					'' AS 'bin_location',
+					'' AS 'mode',
+					unit_price,
+					(SELECT category_name FROM setup_category WHERE setup_items.category_id = setup_category.id) AS 'category'
+				FROM setup_items
+				WHERE setup_items.status = 'ACTIVE'
+				AND setup_items.item_description LIKE '%{$keyword}%'
+				AND (SELECT (SUM(in_qty)-SUM(out_qty)) FROM inventory_stock_card WHERE inventory_stock_card.item_id = setup_items.id GROUP BY inventory_stock_card.item_id) IS NULL";
+		$query = $this->db->query($sql);
+
+		if($query->num_rows() > 0){
+			return $query->result_array();
 		}
 	}
 
@@ -982,15 +986,15 @@ class Item_setup_model extends CI_Model {
 		$sql = "SELECT
 					setup_items.id 'item_id',
 					setup_items.item_description,
-					(SELECT (SUM(in_qty) - SUM(out_qty)) FROM inventory_stock_card WHERE inventory_stock_card.item_id = setup_items.id GROUP BY inventory_stock_card.mode) 'qty',
-					(SELECT mode FROM inventory_stock_card WHERE inventory_stock_card.item_id = setup_items.id GROUP BY inventory_stock_card.mode) 'mode'
+					(SELECT (SUM(in_qty) - SUM(out_qty)) FROM inventory_stock_card WHERE inventory_stock_card.item_id = setup_items.id AND inventory_stock_card.mode IS NOT NULL GROUP BY inventory_stock_card.mode) 'qty',
+					(SELECT mode FROM inventory_stock_card WHERE inventory_stock_card.item_id = setup_items.id AND inventory_stock_card.mode IS NOT NULL GROUP BY inventory_stock_card.mode) 'mode'
 				FROM setup_items
 				WHERE setup_items.item_description LIKE '%{$item_desc}%'
 				AND setup_items.status = 'ACTIVE'";
-		$result = $this->db->query($sql);
+		$query = $this->db->query($sql);
 
-		if($result->num_rows() > 0){
-			return $result->result_array();
+		if($query->num_rows() > 0){
+			return $query->result_array();
 		}
 	}
 
@@ -1091,10 +1095,10 @@ class Item_setup_model extends CI_Model {
 		$this->db->from('setup_items');
 		$this->db->where('status','ACTIVE');
 		$this->db->group_by('brand');
-		$result = $this->db->get();
+		$query = $this->db->get();
 
-		if($result->num_rows() > 0){
-			return $result->result_array();
+		if($query->num_rows() > 0){
+			return $query->result_array();
 		}
 	}
 

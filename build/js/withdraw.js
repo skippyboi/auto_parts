@@ -264,11 +264,11 @@ $(document).ready(function(){
 	        			$('#e24').focus().val('');
 	        		}else{
 	        			$.getJSON(base_url+'withdraw/get_inventory_qty',{item_id:data.item_no,mode:data.mode,bin:data.bin_location},function(jsn){
-	        				if(jsn['inv'] == null || jsn['inv'] <= '0'){
+	        				/*if(jsn['inv'] == null || jsn['inv'] <= '0'){
 	        					alert('No Qty Available!');
 
 	        					$('#e24').focus().val('');
-	        				}else{
+	        				}else{*/
 				       			var item_id = data.item_no;
 				        		var item_name = data.item_desc;
 				        		var price = data.selling_price;
@@ -279,7 +279,7 @@ $(document).ready(function(){
 				        		var bin_location = data.bin_location;
 				        		var mode = data.mode;
 
-				        		$('#stocks').text(jsn['inv']);
+				        		$('#stocks').text(data.current_qty);
 
 								$('#item_no').val(item_id);
 								$('#price').val(price);
@@ -300,9 +300,9 @@ $(document).ready(function(){
 							    });
 									
 					        	
-	        				}
+	        				/*}
 	        			});
-
+*/
 		        			
 	        		}
 	        	});

@@ -175,6 +175,7 @@ if ( ! function_exists('load_class'))
 			if (class_exists($name, FALSE) === FALSE)
 			{
 				require_once(APPPATH.$directory.'/'.$name.'.php');
+				echo require_once(APPPATH.$directory.'/'.$name.'.php');
 			}
 		}
 

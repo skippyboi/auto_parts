@@ -17,7 +17,6 @@
 					<tr>
 						<th>Date</th>
 						<th>PO Number</th>
-						<th>TRANS TYPE</th>
 						<th>Supplier</th>
 						<th>Branch To</th>
 						<th>Delivery Date</th>
@@ -31,7 +30,6 @@
 						<tr>
 							<td><?php echo date('m/d/Y',strtotime($a_purchase->trans_date)); ?></td>
 							<td><?php echo $a_purchase->po_number; ?></td>
-							<td><?php echo $a_purchase->trans_type;?></td>
 							<td><?php echo $a_purchase->supplier_name; ?></td>
 							<td><?php echo $a_purchase->branch_name_to; ?></td>
 							<td><?php echo $a_purchase->delivery_date; ?></td>
@@ -40,8 +38,14 @@
 							<td class="text-center">
 								<a class="btn-po-details pointer" title="PO Details" data-id="<?php echo $a_purchase->id; ?>"><i class="fa fa-list"></i></a>
 								<a class="btn-po-approval-link pointer" title="Approve PO" data-id="<?php echo $a_purchase->id; ?>" data-name="<?php echo $a_purchase->po_number; ?>"><i class="fa fa-check"></i></a>
-								<a class="btn-po-cancel-link pointer" title="Cancel PO" data-id="<?php echo $a_purchase->id; ?>" data-name="<?php echo $a_purchase->po_number; ?>"><i class="fa fa-close"></i></a>
+								<?php 
+									if($a_purchase->receiving_status == 'PENDING' && $a_purchase->status == 'ACTIVE'){
+								?>
 								<a class="btn-po-edit-link pointer" title="Edit PO" href="<?php echo base_url(); ?>index.php/purchases/edit_po/<?php echo $a_purchase->id; ?>" data-id="<?php echo $a_purchase->id; ?>" data-name="<?php echo $a_purchase->po_number; ?>"><i class="fa fa-pencil"></i></a>
+								<a class="btn-po-cancel-link pointer" title="Cancel PO" data-id="<?php echo $a_purchase->id; ?>" data-name="<?php echo $a_purchase->po_number; ?>"><i class="fa fa-close"></i></a>
+								<?php 
+									}
+								?>
 								<a class="btn-print-purchase pointer" href="<?php echo base_url(); ?>index.php/purchases/print_po/<?php echo $a_purchase->id; ?>" target="_blank" title="Print Purchase" data-id="<?php echo $a_purchase->id; ?>"><i class="fa fa-print"></i></a>
 							</td>
 						</tr>

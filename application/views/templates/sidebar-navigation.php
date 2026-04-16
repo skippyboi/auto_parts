@@ -57,6 +57,7 @@
 					</li>
 				
 					<!-- <li><a href="<?php echo base_url(); ?>index.php/qrcodes/qrcode_list"><i class="fa fa-qrcode"></i> QRCode Generation </a></li> -->
+					<li><a href="<?php echo base_url(); ?>index.php/home/purchases"><i class="fa fa-cube"></i> Purchases </a></li>
 					<li><a href="<?php echo base_url(); ?>index.php/home/receiving_list"><i class="fa fa-cubes"></i> Receiving </a></li>
 					<li><a href="<?php echo base_url(); ?>index.php/receiving/receiving_pos"><i class="fa fa-cubes"></i> Receiving P.O.S </a></li>
 					<!-- <li><a href="<?php echo site_url('index.php/sales/sales_list');?>"><i class="fa fa-shopping-cart"></i> Sales </a></li> -->
@@ -80,6 +81,8 @@
 							<!-- <li><a href="<?php echo base_url(); ?>index.php/reports/sales_summary">Sales Summary Report</a></li> -->
 							<!-- <li><a href="<?php echo base_url(); ?>index.php/reports/customer_ledger">Customer Ledger Report</a></li> -->
 							<li><a href="<?php echo base_url(); ?>index.php/reports/withdraw_summary">Withdraw Summary Report</a></li>
+							<li><a href="<?php echo base_url(); ?>index.php/reports/ar_aging">AR Aging Report</a></li>
+							<li><a href="<?php echo base_url(); ?>index.php/reports/ap_aging">AP Aging Report</a></li>
 							<!-- <li><a href="<?php echo base_url(); ?>index.php/reports/commission_report">Commission Report</a></li>
 							<li><a href="<?php echo base_url(); ?>index.php/reports/item_ranking_report">Item Ranking Report</a></li>
 							<li><a href="<?php echo base_url(); ?>index.php/reports/customer_ranking_report">Customer Ranking Report</a></li> -->

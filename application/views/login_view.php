@@ -14,7 +14,7 @@
 					<button type="submit" class="btn btn-default"><span class="fa fa-lock"></span>&nbsp;Log in</button>
 				</div>
 				
-				<?php if ( trim($message) != '' ) { ?>
+				<?php if ( $message != '' ) { ?>
 					<div><?php echo $message; ?></div>
 				<?php } ?>
 

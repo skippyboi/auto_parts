@@ -29,7 +29,67 @@ function click_receiving_details_btn() {
 }
 
 function click_process_receiving_btn() {
-	$('body').on('click', '#btn-process-receiving', function() { 
+	$('#btn-process-receiving').on('click',function(){
+		var bool = confirm('Are you sure you want to Save?');
+
+        if(!bool){
+            return false;
+        }
+
+        var data = new Array();
+
+        $('#tbl-po-details tbody tr').each(function(i,val){
+			var obj = {
+				item_id : $(val).find('td:eq(0)').attr('data-itemid'),
+				qty : $(val).find('.numeric-qty').val(),
+				price : $(val).find('.numeric-price').val(),
+				total_price : $(val).find('.numeric-total-price').val(),
+				floor : $(val).closest('tr').find('.editable_floor').text(),
+				rack : $(val).closest('tr').find('.rck option:selected').val(),
+				bin : $(val).closest('tr').find('.bin option:selected').val(),
+				box_no : $(val).closest('tr').find('.editable_box_no').text()
+			}
+			data.push(obj);
+		});
+
+       	if(data.length > 0){
+        	$('#btn-process-receiving').attr('style','display:none');
+
+	        $post = {
+	        	po_id : $(this).attr('data-id'),
+	        	remarks : $('#remarks').val(),
+	        	data : JSON.stringify(data),
+	        	total_amount : $('#total_amount').val(),
+	        	mode : $('#mode option:selected').val()
+	        }
+
+	        $.fancybox.showLoading();
+	    	$.post(base_url+'receiving/save_receiving_po',$post,function(response){
+	    		if($.trim(response) == '1'){
+	                $.fancybox.hideLoading();
+	                $('#btn-process-receiving').addClass('disabled');
+	                $('#btn-process-receiving').html('Successfully Saved!');
+	                window.location.href = base_url+'home/receiving_list';
+	            }
+	    	}).error(function(x,e){ 
+				if(x.status==0){
+					alert('You are offline!!\n Please Check Your Network.');
+				}else if(x.status==404){
+					alert('Requested URL not found.');
+				}else if(x.status==500){
+					alert('Internel Server Error.');
+				}else if(e=='parsererror'){
+					alert('Error.\nParsing JSON Request failed.');
+				}else if(e=='timeout'){
+					alert('Request Time out.');
+				}else{
+					alert('Unknow Error.\n'+x.responseText);
+				}
+			});
+		}
+	});
+
+	/*$('body').on('click', '#btn-process-receiving', function() { 
 		var obj = $(this);
 		var po_id = $(this).attr('data-id');
 		var po_no = $(this).attr('data-name');
@@ -80,7 +140,7 @@ function click_process_receiving_btn() {
 				}
 			});
 		}
-	});
+	});*/
 }
 
 function click_reject_receiving_btn() { 
@@ -192,12 +252,12 @@ function compute_receiving_total_price() {
 		if(parseFloat(qty) > parseFloat(po_qty)){
 			alert('Qty exceeds the PO Qty! Please change the qty');
 		}else{
-			$(this).parent().next().next().find('.numeric-total-price').val(total_price);
+			$(this).parent().next().next().find('.numeric-total-price').val(comma(round2Fixed(total_price)));
 		}
 	});
 	
 	$('body').on('keyup', '.numeric-qty', function() { 
-		var price = parseFloat($(this).parent().prev().find('.numeric-price').val());
+		var price = parseFloat(remove_comma($(this).parent().prev().find('.numeric-price').val()));
 		var po_qty = parseFloat($(this).attr('data-poqty'));
 		var total_qty = parseFloat($(this).attr('data-totalqty'));
 		var qty = parseFloat($(this).val());
@@ -210,8 +270,10 @@ function compute_receiving_total_price() {
 			alert('Qty exceeds the PO Qty! Please change the qty');
 			return false;
 		}else{
-			$(this).parent().next().find('.numeric-total-price').val(total_price);
+			$(this).parent().next().find('.numeric-total-price').val(comma(round2Fixed(total_price)));
 		}
+
+		get_total();
 	});
 
 	/*$('body').on('keypress','.numeric-qty',function(e){
@@ -265,3 +327,15 @@ function receiving_list_table() {
 		}
 	});
 }
+
+var get_total = function(){
+
+        var total  = 0;
+        $('#rrdetails tr').each(function(i,val){
+                var amount  = remove_comma($(val).find('.numeric-total-price').val());
+                total  = +total + +amount;
+        });
+
+        $('.total_amount').text(comma(round2Fixed(total)));
+
+    }

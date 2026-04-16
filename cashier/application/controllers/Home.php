@@ -42,7 +42,7 @@ class Home extends CI_Controller {
 
 		$restrictions = $this->site_m->get_result('setup_restriction',array('user_id' => $this->session->userdata('user_type'),'module' => 'CASHIER'));
 		
-		$this->layout->pagename = 'Transaction List';
+		$this->layout->pagename = 'Transaction List (ORDER)';
 		$this->layout->site_js = array('cashier-list-js.js');
 
 		if($this->session->userdata('user_type') == '1'){
@@ -62,9 +62,19 @@ class Home extends CI_Controller {
 		$data['session_supplier'] = $this->site_m->get_row('setup_branches',array('id' => $this->session->userdata('branch_id')));
 		$data['z_reading'] = $this->site_m->get_row('z_reading',array('z_reading_date' => date('Y-m-d'),'branch_id' => $this->session->userdata('branch_id')));
 
-		$this->layout->pagename = 'Cashier';
+		$this->layout->pagename = 'Cashier (ORDER)';
 		$this->layout->site_js = array('cashier-js.js');
 		$this->layout->render('cashier_view',$data);
+	}
+
+	public function create_cashier_po() { 
+		$data['setup_suppliers'] = $this->site_m->get_result('setup_suppliers', array('status' => 'ACTIVE'));
+		$data['session_supplier'] = $this->site_m->get_row('setup_branches',array('id' => $this->session->userdata('branch_id')));
+		$data['z_reading'] = $this->site_m->get_row('z_reading',array('z_reading_date' => date('Y-m-d'),'branch_id' => $this->session->userdata('branch_id')));
+
+		$this->layout->pagename = 'Cashier (PO)';
+		$this->layout->site_js = array('cashier-po-js.js');
+		$this->layout->render('cashier_po_view',$data);
 	}
 
 	public function z_reading() { 
@@ -196,5 +206,70 @@ class Home extends CI_Controller {
 		$data['header'] = $this->site_m->get_header();
 
 		$this->load->view('print_templates/print_customer_ledger_view',$data);
+	}
+
+	public function cashier_list_po() { 
+		$this->load->model('Cashier_model', 'cashier_m');
+		
+		$user_id = $this->session->userdata('userid');
+		$branch_id = $this->session->userdata('branch_id');		
+
+		$restrictions = $this->site_m->get_result('setup_restriction',array('user_id' => $this->session->userdata('user_type'),'module' => 'CASHIER'));
+		
+		$this->layout->pagename = 'Transaction List (PO)';
+		$this->layout->site_js = array('cashier-list-po-js.js');
+
+		if($this->session->userdata('user_type') == '1'){
+			$this->layout->render('cashier_list_po_view');
+		}else{
+			if(!empty($restrictions)){
+				$this->layout->render('cashier_list_po_view');
+			}else{
+				$this->layout->render('restriction_notice_view');
+			}
+		}
+	}
+
+	public function supplier_ledger() { 
+		$this->load->model('Cashier_model', 'cashier_m');
+		
+		$user_id = $this->session->userdata('userid');
+		$branch_id = $this->session->userdata('branch_id');
+		$data['suppliers'] = $this->site_m->get_result('setup_suppliers', array('status' => 'ACTIVE'));		
+
+		$restrictions = $this->site_m->get_result('setup_restriction',array('user_id' => $this->session->userdata('user_type'),'module' => 'REPORTS'));
+		
+		$this->layout->pagename = 'Supplier Ledger';
+		$this->layout->site_js = array('supplier-ledger-js.js');
+
+		if($this->session->userdata('user_type') == '1'){
+			$this->layout->render('supplier_ledger_view',$data);
+		}else{
+			if(!empty($restrictions)){
+				$this->layout->render('supplier_ledger_view',$data);
+			}else{
+				$this->layout->render('restriction_notice_view');
+			}
+		}
+	}
+
+	public function get_supplier_ledger(){
+		$data['ledger'] = $this->cashier_m->get_supplier_ledger($this->input->post('id'));
+
+		$this->load->view('supplier_ledger_table_view',$data);
+	}
+
+	public function get_supplier_balance(){
+		echo $this->cashier_m->get_supplier_balance($this->input->post('id'));
+	}
+
+	public function print_supplier_ledger(){
+		$data['title'] = "Supplier Ledger";
+		$data['supplier'] = $this->site_m->get_row('setup_suppliers',array('id' => $this->input->get('id')));
+		$data['ledger'] = $this->cashier_m->get_supplier_ledger($this->input->get('id'));
+		$data['balance'] = $this->cashier_m->get_supplier_balance($this->input->get('id'));
+		$data['header'] = $this->site_m->get_header();
+
+		$this->load->view('print_templates/print_supplier_ledger_view',$data);
 	}
 }

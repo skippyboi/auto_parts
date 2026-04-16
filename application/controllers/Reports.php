@@ -208,7 +208,7 @@ class Reports extends CI_Controller {
 		$this->load->view('ajax_request_pages/sales_summary_table_view', $data);
 	}
 	
-	public function print_sales_summary($date_from = '', $date_to = '',$sales_agent,$customer,$remarks = '') { 
+	public function print_sales_summary($date_from, $date_to,$sales_agent,$customer,$remarks = '') { 
 		$user_id = $this->session->userdata('userid');
 		$branch_id = $this->session->userdata('branch_id');
 		
@@ -295,7 +295,7 @@ class Reports extends CI_Controller {
 		$this->load->view('ajax_request_pages/customer_ledger_table_view', $data);
 	}
 
-	public function print_customer_ledger($date_from = '', $date_to = '',$customer) { 
+	public function print_customer_ledger($date_from, $date_to,$customer) { 
 		$user_id = $this->session->userdata('userid');
 		$branch_id = $this->session->userdata('branch_id');
 		
@@ -717,5 +717,115 @@ class Reports extends CI_Controller {
         header("Content-Disposition: attachment; filename=$filename.xls");
 
 		$this->load->view('ajax_request_pages/customer_ranking_report_table_view',$data);
+	}
+
+	// ================================== AR AGING ================================== 
+	public function ar_aging() { 
+		$user_id = $this->session->userdata('userid');
+		$branch_id = $this->session->userdata('branch_id');
+		
+		$data['branches'] = $this->site_m->get_result("setup_branches",array('status' => 'ACTIVE'));
+		$restrictions = $this->site_m->get_result('setup_restriction',array('user_id' => $this->session->userdata('userid'),'module' => 'REPORT'));
+	
+		$this->layout->pagename = 'ACOUNTS RECEIVABLE AGING';
+		$this->layout->site_js = array('report-ar-aging-js.js');
+
+		if(count($restrictions) == 0){
+			$this->layout->render('reports/ar_aging_report_view',$data);
+		}else{
+			$this->layout->render('restriction_notice_view');
+		}
+	}
+
+	public function get_ar_aging(){
+		if ( !$this->input->is_ajax_request() ) { exit('Invalid access!...'); }
+		
+		$user_id = $this->session->userdata('userid');
+		$branch_id = $this->input->post('branch_id');
+		
+		$data['branch_data'] = $this->site_m->get_row('setup_branches', array('id' => $branch_id));
+		
+		$data['ar_aging'] = $this->reports_m->get_ar_aging($branch_id);
+		
+		$this->load->view('ajax_request_pages/ar_aging_table_view', $data);
+	}
+	
+	public function print_ar_aging() { 
+		$user_id = $this->session->userdata('userid');
+		$branch_id = $this->input->get('branch_id');
+		
+		$data['branch_data'] = $this->site_m->get_row('setup_branches', array('id' => $branch_id));
+		$data['ar_aging'] = $this->reports_m->get_ar_aging($branch_id);
+		
+		$this->load->view('print_templates/print_report_ar_aging_view', $data);
+	}
+
+	public function run_export_ar_aging(){
+		$user_id = $this->session->userdata('userid');
+		$branch_id = $this->input->get('branch_id');
+
+		$data['ar_aging'] = $this->reports_m->get_ar_aging($branch_id);
+	
+		$filename = "ar_aging_".$branch_id;
+
+		header('Content-type: application/vnd.ms-excel');
+        header("Content-Disposition: attachment; filename=$filename.xls");
+
+		$this->load->view('ajax_request_pages/ar_aging_table_view',$data);
+	}
+
+	// ================================== AP AGING ================================== 
+	public function ap_aging() { 
+		$user_id = $this->session->userdata('userid');
+		$branch_id = $this->session->userdata('branch_id');
+		
+		$data['branches'] = $this->site_m->get_result("setup_branches",array('status' => 'ACTIVE'));
+		$restrictions = $this->site_m->get_result('setup_restriction',array('user_id' => $this->session->userdata('userid'),'module' => 'REPORT'));
+	
+		$this->layout->pagename = 'ACOUNTS PAYABLE AGING';
+		$this->layout->site_js = array('report-ap-aging-js.js');
+
+		if(count($restrictions) == 0){
+			$this->layout->render('reports/ap_aging_report_view',$data);
+		}else{
+			$this->layout->render('restriction_notice_view');
+		}
+	}
+
+	public function get_ap_aging(){
+		if ( !$this->input->is_ajax_request() ) { exit('Invalid access!...'); }
+		
+		$user_id = $this->session->userdata('userid');
+		$branch_id = $this->input->post('branch_id');
+		
+		$data['branch_data'] = $this->site_m->get_row('setup_branches', array('id' => $branch_id));
+		
+		$data['ap_aging'] = $this->reports_m->get_ap_aging($branch_id);
+		
+		$this->load->view('ajax_request_pages/ap_aging_table_view', $data);
+	}
+	
+	public function print_ap_aging() { 
+		$user_id = $this->session->userdata('userid');
+		$branch_id = $this->input->get('branch_id');
+		
+		$data['branch_data'] = $this->site_m->get_row('setup_branches', array('id' => $branch_id));
+		$data['ar_aging'] = $this->reports_m->get_ar_aging($branch_id);
+		
+		$this->load->view('print_templates/print_report_ar_aging_view', $data);
+	}
+
+	public function run_export_ap_aging(){
+		$user_id = $this->session->userdata('userid');
+		$branch_id = $this->input->post('branch_id');
+
+		$data['ap_aging'] = $this->reports_m->get_ap_aging($branch_id);
+	
+		$filename = "ap_aging_".$branch_id;
+
+		header('Content-type: application/vnd.ms-excel');
+        header("Content-Disposition: attachment; filename=$filename.xls");
+
+		$this->load->view('ajax_request_pages/ap_aging_table_view',$data);
 	}
 }

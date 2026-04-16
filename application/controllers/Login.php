@@ -17,8 +17,8 @@ class Login extends CI_Controller {
 	}
 	
 	public function validate_login() { 
-		$username = trim($this->input->post('username'));
-		$password = trim($this->input->post('password'));
+		$username = $this->input->post('username');
+		$password = $this->input->post('password');
 		$time = date('H:i');
 		
 		$where = array( 
@@ -29,7 +29,7 @@ class Login extends CI_Controller {
 		$user_data = $this->site_m->get_row('setup_users', $where);
 		$oras = $this->site_m->get_by('access_time',"");
 	
-		if ( count($user_data) ) { 
+		if ( !empty($user_data) ) { 
 			$sess_data = array(
 				'userid' => $user_data->id,
 				'username' => $user_data->username, 

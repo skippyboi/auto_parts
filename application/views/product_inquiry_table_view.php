@@ -8,7 +8,7 @@
     </thead>
     <tbody>
         <?php
-            if($list > 0){
+            if(!empty($list)){
                 foreach($list as $row){
         ?>
         <tr>

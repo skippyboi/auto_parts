@@ -13,6 +13,7 @@
 					<input type="reset" id="btn-resetpo" style="display: none;" />
 					<input type="hidden" id="session_branch" value="<?php echo $this->session->userdata('branch_id'); ?>" />
 					<input type="hidden" id="session_mode" value="<?php echo $this->session->userdata('mode'); ?>" />
+					<input type="hidden" id="mode_type" value="<?php echo $this->layout->pagename; ?>" />
 					<div class="row">
 						<div class="col-md-6">
 							<div class="form-group">
@@ -33,7 +34,7 @@
 							<div class="form-group">
 								<label class="control-label col-md-3 col-sm-3 col-xs-12 text-left" for="branch_to"><span class="required">*</span> Branch To:</label>
 								<div class="col-md-9 col-sm-6 col-xs-12" style="margin-top: 5px;">
-									<select name="branch_to" id="branch_to" class="select2" style="width:100%;">
+									<select name="branch_to" id="branch_to" class="select2" style="width:100%;" disabled="disabled">
 										<option value=""> - Select/Type Branch - </option>
 										<?php foreach($setup_branches as $branch) { ?>
 											<option value="<?php echo $branch->id; ?>" <?php if($branch->id == '1'){ ?>selected="selected"<?php } ?>><?php echo $branch->branch_name . ' - ' . $branch->address . ' - ' . $branch->city; ?></option>
@@ -101,7 +102,7 @@
 								</div>
 							</div>
 							<?php }else{ ?>
-							<div class="form-group">
+							<div class="form-group" style="display:none;">
 								<label class="control-label col-md-4 col-sm-3 col-xs-12 text-left" for="delivery_date"><span class="required">*</span> Delivery Date:</label>
 								<div class="col-md-8 col-sm-6 col-xs-12">
 									<input type="text" name="delivery_date" id="delivery_date" value="" class="form-control" />
@@ -144,6 +145,9 @@
 				</form>
 
 				<div style="display:none" id="container_div1">
+					<?php 
+						if($this->layout->pagename == 'Receiving'){
+					?>
 					<form action="" id="form10">
 						<input type="hidden" id="item_no" name="item_no" />
 						<input type="hidden" id="price" name="price" />
@@ -199,6 +203,78 @@
 							</tr>
 						</table>
 					</form>
+					<?php 
+						}else{
+					?>
+					<form action="" id="form10">
+						<input type="hidden" id="item_no" name="item_no" />
+						<input type="hidden" id="date_generated" name="date_generated" />
+						<input type="hidden" id="location_id" name="location_id" />
+						<input type="hidden" id="bin_location" name="bin_location" />
+						<table style="width:500px;" class="table">
+							<tr>
+								<td class="text-right" style="width:150px;">Item Name : </td>
+								<th id="item_name" colspan="3"></th>							
+							</tr>
+							<?php 
+								if($mode_type == "Receiving"){
+							?>
+							<tr class="bnl" style="display:none;">
+								<td class="text-right">Floor : </td>
+								<td colspan="3">
+									<select id="flr" class="form-control" style="width:150px;">
+										<option value="">Select Floor</option>
+									</select>
+								</td>							
+							</tr>
+							<tr class="bnl" style="display:none;">
+								<td class="text-right">Rack : </td>
+								<td colspan="3">
+									<select id="rck" class="select2" style="width:150px;">
+										<option value="">Select Rack</option>
+									</select>
+								</td>							
+							</tr>
+							<tr class="bnl" style="display:none;">
+								<td class="text-right">Bin : </td>
+								<td colspan="3">
+									<select id="bin" class="select2" style="width:150px;">
+										<option value="">Select Bin</option>
+									</select>
+								</td>							
+							</tr>
+							<tr class="bnl" style="display:none;">
+								<td class="text-right">Box No : </td>
+								<td colspan="3"><input type="text" class="form-control" id="box_no"></td>							
+							</tr>
+							<tr class="" style="display:none;">
+								<td class="text-right">Bin Location : </td>
+								<td colspan="3"><input type="text" class="form-control" id="binloc"></td>							
+							</tr>
+							<?php 
+								}
+							?>
+							<tr>
+								<td class="text-right">Quantity : </td>
+								<td id="" colspan="3"><input type="text" class="form-control numbers_only" id="qty"></td>
+							</tr>
+							<tr>
+								<td class="text-right">Price : </td>
+								<td id="" colspan="3"><input type="text" class="form-control" id="price"></td>
+							</tr>
+							<tr>
+								<td class="text-right">Total Price : </td>
+								<td id="total_price" colspan="3"></td>
+							</tr>
+							<tr>
+								<td class="text-right"> </td>
+                                <td colspan="3"><input type="submit" class="btn btn-primary pull-right" value="Proceed"></td>
+							</tr>
+						</table>
+					</form>
+					<?php 
+						}
+					?>
 				</div>
 			</div>
 		</div>

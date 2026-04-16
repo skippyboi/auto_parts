@@ -1,4 +1,7 @@
-<?php 
+<?php
+ini_set('memory_limit', '1G');
+ini_set('max_allowed_packet','9999999999');
+ini_set('max_execution_time','9999999999');   
 defined('BASEPATH') OR exit('No direct script access allowed');
 
 class Withdraw_model extends CI_Model {
@@ -107,9 +110,12 @@ class Withdraw_model extends CI_Model {
 					WHERE setup_items.status = 'ACTIVE'
 					AND inventory_stock_card.branch_id = '{$branch_id}'
 					{$where}
-					GROUP BY inventory_stock_card.item_id,inventory_stock_card.bin_location) z
-				#WHERE z.inv_qty > '0'";
+					GROUP BY inventory_stock_card.item_id,inventory_stock_card.bin_location) z";
 		$query = $this->db->query($sql);
+
+		/*echo '<pre>';
+		print_r($sql);
+		echo '</pre>';*/
 
 		if($query->num_rows() > 0){
 			return $query->result_array();

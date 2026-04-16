@@ -1,4 +1,7 @@
-<?php 
+<?php
+ini_set('memory_limit', '1G');
+ini_set('max_allowed_packet','9999999999');
+ini_set('max_execution_time','9999999999');  
 defined('BASEPATH') OR exit('No direct script access allowed');
 
 class Inventory_model extends CI_Model {

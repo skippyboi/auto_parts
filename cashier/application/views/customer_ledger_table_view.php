@@ -13,7 +13,7 @@
             $balance = 0.00;
             if(!empty($ledger)){
                 foreach($ledger as $row){
-                    if($row['trans_type'] == 'ORDER SLIP'){
+                    if($row['trans_type'] == 'ORDER'){
                         $balance = $balance + $row['debit'];
                     }elseif($row['trans_type'] == 'CASHIER'){
                         $balance = $balance - $row['credit'];

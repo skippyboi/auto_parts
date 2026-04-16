@@ -15,7 +15,7 @@
     </thead>
     <tbody>
         <?php
-            if($list > 0){
+            if(!empty($list)){
                 foreach($list as $row){
         ?>
         <tr>
@@ -25,7 +25,34 @@
             <td><?php echo $row['brand'];?></td>
             <td><?php echo $row['position'];?></td>
             <td class="text-center view_stock_card pointer" style="text-decoration:underline;color:blue;" data-id="<?php echo $row['id'];?>" data-name="<?php echo $row['item_description'];?>" data-qty="<?php echo $row['qty'];?>" data-mode="<?php echo $row['mode'];?>"><?php echo $row['qty'];?></td>
-            <td class="text-right"><?php echo number_format($row['unit_price'],2);?></td>
+            <td class="text-right"><?php if(!empty($row['unit_price'])){ echo number_format($row['unit_price'],2); }else{ echo '0.00';}?></td>
+            <td><?php echo $row['bin_location'];?></td>
+            <td><?php echo $row['mode'];?></td>
+            <td>
+                <?php
+                    if($this->session->userdata('user_type') == '1'){
+                ?>
+                <span id="edit_bin_all" class="pointer fa fa-pencil btn btn-xs btn-default" data-id="<?php echo $row['id'];?>" data-description="<?php echo $row['item_description'];?>" data-bin="<?php echo $row['bin_location'];?>" data-mode="<?php echo $row['mode'];?>"></span>
+                <?php
+                    }
+                ?>        
+            </td>
+        </tr>
+        <?php
+                }
+            }
+
+            if(!empty($list2)){
+                foreach($list2 as $row){
+        ?>
+        <tr>
+            <td><?php echo $row['id'];?></td>
+            <td><?php echo $row['item_code'];?></td>
+            <td><?php echo $row['item_description'];?></td>
+            <td><?php echo $row['brand'];?></td>
+            <td><?php echo $row['position'];?></td>
+            <td class="text-center view_stock_card pointer" style="text-decoration:underline;color:blue;" data-id="<?php echo $row['id'];?>" data-name="<?php echo $row['item_description'];?>" data-qty="<?php echo $row['qty'];?>" data-mode="<?php echo $row['mode'];?>"><?php echo $row['qty'];?></td>
+            <td class="text-right"><?php if(!empty($row['unit_price'])){ echo number_format($row['unit_price'],2); }else{ echo '0.00';}?></td>
             <td><?php echo $row['bin_location'];?></td>
             <td><?php echo $row['mode'];?></td>
             <td>

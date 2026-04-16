@@ -27,12 +27,12 @@
         			</div>
 
                     <div class="form-group">
-                        <?php if ( !is_null($this->session->flashdata('upload_cost_goods_msg')) ) { ?>
+                        <?php if ( !empty($this->session->flashdata('upload_cost_goods_msg')) ) { ?>
                             <div style="font-weight: bold; font-style: italic; color: green;">
                                 <?php echo $this->session->flashdata('upload_cost_goods_msg'); ?>
                             </div>
                         <?php } ?>
-                        <?php if ( !is_null($this->session->flashdata('upload_cost_goods_err_msg')) ) { ?>
+                        <?php if ( !empty($this->session->flashdata('upload_cost_goods_err_msg')) ) { ?>
                             <div style="font-weight: bold; font-style: italic; color: #ff0000;">
                                 <?php echo $this->session->flashdata('upload_cost_goods_err_msg'); ?>
                             </div>
@@ -51,7 +51,7 @@
                                     <select id="category" name="category" class="col-md-7 col-xs-12 select2" style="width:300px;height:20px;margin-left:-10px;">
                                         <option value="0">Select Category</option>
                                         <?php
-                                            if(count($category) > 0){
+                                            if(!empty($category)){
                                                 foreach($category as $row){
                                         ?>
                                         <option value="<?php echo $row['id'];?>"><?php echo $row['category_name'];?></option>

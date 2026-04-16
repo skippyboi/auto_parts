@@ -218,12 +218,13 @@ class Order_model extends CI_Model {
 			'trans_id' => $id,
 			'trans_no' => $trans_no,
 			'trans_date' => date('Y-m-d'),
-			'trans_type' => 'ORDER SLIP',
+			'trans_type' => 'ORDER',
 			'customer_id' => '0',
 			'customer_name' => $customer_name,
 			'branch_id' => $branch_id,
 			'debit' => $total_amount,
-			'credit' => '0'
+			'credit' => '0',
+			'balance' => $total_amount
 		);
 		$this->db->insert('customer_ledger',$ledger);
 
@@ -307,12 +308,13 @@ class Order_model extends CI_Model {
 			'trans_id' => $id,
 			'trans_no' => $trans_no,
 			'trans_date' => date('Y-m-d'),
-			'trans_type' => 'ORDER SLIP',
+			'trans_type' => 'ORDER',
 			'customer_id' => $customer_id,
 			'customer_name' => $customer_name,
 			'branch_id' => $branch_id,
 			'debit' => $total_amount,
-			'credit' => '0'
+			'credit' => '0',
+			'balance' => $total_amount
 		);
 		$this->db->insert('customer_ledger',$ledger);
 

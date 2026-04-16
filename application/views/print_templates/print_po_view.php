@@ -92,7 +92,7 @@
 						<td style="width:1%"></td>
 						<td class="text-center number"><?php echo $row->item_code; ?></td>
 						<td style="width:1%"></td>
-						<td><?php if(!empty($row->remarks)){ echo $row->remarks; }else{ echo $row->item_name; } ?></td>
+						<td><?php if(!empty($row->remarks)){ echo $row->remarks; }else{ echo $row->item_description; } ?></td>
 						<td style="width:1%"></td>
 						<td class="amount number"><?php echo number_format($row->po_price,2); ?></td>
 						<td style="width:1%"></td>
@@ -143,11 +143,11 @@
 					</td>
 					<td style="width:3%;"></td>
 					<td>
-						<div class="border_bottom padding">Eloriaga, Ana&nbsp;</div>
+						<div class="border_bottom padding">&nbsp;</div>
 					</td>
 					<td style="width:3%;">&nbsp;</td>
 					<td>
-						<div class="border_bottom padding">Uy, Diosie Jean F.&nbsp;</div>
+						<div class="border_bottom padding">&nbsp;</div>
 					</td>
 				</tr>
 			</table>

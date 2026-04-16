@@ -18,13 +18,13 @@ class Receiving_model extends CI_Model {
 	}
 	
 	public function get_receiving_list($branch_id, $receiving_type = array(), $receiving_status = array(),$datefrom,$dateto) { 
-		if ( count($receiving_type) ) {
+		if ( !empty($receiving_type) ) {
 			$this->db->select('transfer.particulars');
 			$this->db->join('transfer','transfer.id = receiving.transfer_id','LEFT'); 
 			$this->db->where_in('receiving.type', $receiving_type);
 		}
 		
-		if ( count($receiving_status) ) { 
+		if ( !empty($receiving_status) ) { 
 			$this->db->where_in('receiving.receiving_status', $receiving_status);
 		}
 		
@@ -238,7 +238,8 @@ class Receiving_model extends CI_Model {
 		
 		$this->db->select('
 							purchase_details.*, 
-							items.item_name, 
+							items.item_name,
+							items.item_description, 
 							purchases.po_number
 						');
 		$this->db->from('purchase_details');
@@ -351,6 +352,156 @@ class Receiving_model extends CI_Model {
 		}
 		
 		return $ctr;
+	}
+
+	public function save_receiving_po($arg){
+		$po_id = $arg['po_id'];
+		$remarks = $arg['remarks'];
+		$total_amount = $arg['total_amount'];
+		$mode = $arg['mode'];
+
+		$this->db->select("*");
+		$this->db->from('purchases');
+		$this->db->where('id',$po_id);
+		$result = $this->db->get();
+
+		$supplier_id = 0;
+		$branch_from = 0;
+		$branch_to = 0;
+		foreach($result->result_array() as $row){
+			$supplier_id = $row['supplier_id'];
+			$branch_from = $row['branch_id_from'];
+			$branch_to = $row['branch_id_to'];
+		}
+
+		$this->db->select('*');
+		$this->db->from('setup_suppliers');
+		$this->db->where('id',$supplier_id);
+		$query = $this->db->get();
+
+		$supplier_name = "";
+		foreach($query->result_array() as $row){
+			$supplier_name = $row['supplier_name'];
+		}
+
+		$insert = array(
+					'purchase_id' => $po_id,
+					'supplier_id' => $supplier_id,
+					'branch_id_from' => $branch_from,
+					'branch_id_to' => $branch_to,
+					'remarks' => $remarks,
+					'prepared_by' => $this->session->userdata('userid'),
+					'received_by' => $this->session->userdata('userid'),
+					'received_date' => date('Y-m-d'),
+					'approved_by' => $this->session->userdata('userid'),
+					'trans_date' => date('Y-m-d'),
+					'status' => 'RECEIVED',
+					'receiving_status' => 'FULL',
+					'type' => 'PO',
+					'mode' => $mode
+			);
+		$this->db->insert('receiving',$insert);
+
+		$id = $this->db->insert_id();
+
+		$receiving_number = 'RR-'.date('m').'-'.str_pad($id,3,'0',STR_PAD_LEFT).'-'. date('Y').'-'.$branch_to;
+
+		$update = array(
+				'receiving_number' => $receiving_number
+			);
+		$this->db->where('id',$id);
+		$this->db->update('receiving',$update);
+
+		foreach($data as $row){
+			$item_id = $row['item_id'];
+			$qty = str_replace(',','',$row['qty']);
+
+			$bin_location = "";
+			if(!empty($row['box_no'])){
+				$bin_location = $mode.'-'.$row['floor'].'-'.$row['rack'].'-'.$row['bin'].'-'.$row['box_no'];
+			}else{
+				$bin_location = $mode.'-'.$row['floor'].'-'.$row['rack'].'-'.$row['bin'];
+			}
+
+			$insert = array(
+					'receiving_id' => $id,
+					'item_id' => $row['item_id'],
+					'qty' => str_replace(',','',$row['qty']),
+					'price' => str_replace(',','',$row['price']),
+					'total_price' => str_replace(',','',$row['total_price']),
+					'location_from' => $branch_from,
+					'location_to' => $branch_to,
+					'date_generated' => "",
+					'bin_location' => $bin_location
+				);
+			$this->db->insert('receiving_details',$insert);
+
+			$primary_id = $this->db->insert_id();
+
+			$insert = array(
+					'item_id' => $item_id,
+					'trans_no' => $receiving_number,
+					'trans_type' => 'RECEIVING',
+					'trans_id' => $id,
+					'in_qty' => $qty,
+					'out_qty' => '0',
+					'prev_qty' => '0',
+					'new_qty' => '0',
+					'branch_id' => $branch_to,
+					'supplier_id' => $supplier_id,
+					'supplier_name' => $supplier_name,
+					'branch_from_id' => $branch_from,
+					'branch_from_name' => '',
+					'branch_to_id' => $branch_to,
+					'branch_to_name' => '',
+					'trans_date' => date('Y-m-d'),
+					'year' => date('Y'),
+					'bin_location' => $bin_location,
+					'mode' => $mode,
+					'reference_id' => $primary_id
+				);
+			$this->db->insert('inventory_stock_card',$insert);
+		}
+
+		$sql = "SELECT SUM(qty) 't_qty' FROM purchase_details WHERE purchase_id = '{$po_id}' GROUP BY purchase_id";
+		$result = $this->db->query($sql);
+
+		$t_pqty = 0;
+		foreach($result->result_array() as $row){
+			$t_pqty = $row['t_qty'];
+		}
+
+		$sql = "SELECT SUM(qty) 't_qty' FROM receiving_details LEFT JOIN receiving ON (receiving_details.receiving_id = receiving.id) WHERE type = 'PO' AND status = 'RECEIVED' AND purchase_id = '{$po_id}' GROUP BY purchase_id";
+		$result = $this->db->query($sql);
+
+		$t_rqty = 0;
+		foreach($result->result_array() as $row){
+			$t_rqty = $row['t_qty'];
+		}
+
+		$received_status = "PENDING";
+		if($t_pqty == $t_rqty){
+			$received_status = "FULL";
+		}elseif($t_pqty != $t_rqty){
+			$received_status = "PARTIAL";
+		}
+
+		$sql = "UPDATE purchases SET received_status = '{$received_status}' WHERE id = '{$po_id}'";
+		$this->db->query($sql);
+
+		//event logs
+		$arg = array(
+				'1' => $id,
+				'2' => $receiving_number,
+				'3' => date('Y-m-d'),
+				'4' => 'RECEIVING',
+				'5' => 'SAVE',
+				'6' => $this->session->userdata('fullname'),
+				'7' => $this->session->userdata('userid')
+			);
+		$this->site_m->create_event_logs($arg);
+
+		return true;
 	}
 
 	public function save_receiving($arg){
@@ -861,10 +1012,21 @@ class Receiving_model extends CI_Model {
 	}
 
 	public function get_rack($branch_code,$floor_no){
+		$this->db->select("floor_name");
+		$this->db->from('setup_floor');
+		$this->db->where('id',$floor_no);
+		$result = $this->db->get();
+
+		$flr = "";
+		foreach($result->result_array() as $row){
+			$flr = $row['floor_name'];
+		}
+
+
 		$this->db->select('*');
 		$this->db->from('setup_rack');
 		$this->db->where('branch_code',$branch_code);
-		$this->db->where('floor_no',$floor_no);
+		$this->db->where('floor_no',$flr);
 		$this->db->where('status','ACTIVE');
 		$this->db->group_by('rack_no');
 		$this->db->order_by('rack_no','ASC');
@@ -876,10 +1038,21 @@ class Receiving_model extends CI_Model {
 	}
 
 	public function get_bin($branch_code,$floor_no,$rack_no){
+		$this->db->select("floor_name");
+		$this->db->from('setup_floor');
+		$this->db->where('id',$floor_no);
+		$result = $this->db->get();
+
+		$flr = "";
+		foreach($result->result_array() as $row){
+			$flr = $row['floor_name'];
+		}
+
+
 		$this->db->select('*');
 		$this->db->from('setup_rack');
 		$this->db->where('branch_code',$branch_code);
-		$this->db->where('floor_no',$floor_no);
+		$this->db->where('floor_no',$flr);
 		$this->db->where('rack_no',$rack_no);
 		$this->db->group_by('bin');
 		$this->db->order_by('bin','ASC');

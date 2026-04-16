@@ -270,5 +270,55 @@ class Reports_model extends CI_Model {
 			return $result->result_array();
 		}
 	}
+
+	public function get_ar_aging($branch_id){
+		$monthly = date('Y-m-d');
+
+		$sql = "SELECT 
+					(SELECT customer_name FROM setup_customer WHERE setup_customer.id = customer_ledger.customer_id) 'customer_name',
+					ROUND(SUM(balance),2) 'total_receivables',
+					ROUND(SUM(IF(DATEDIFF('{$monthly}',trans_date) <= 15,balance, 0)), 2) 'current',
+					ROUND(SUM(IF(DATEDIFF('{$monthly}',trans_date) > 15,balance, 0)), 2) 'total_arrears',
+					ROUND(SUM(IF(DATEDIFF('{$monthly}',trans_date) BETWEEN 16 AND 30,balance, 0)), 2) '16-30',
+					ROUND(SUM(IF(DATEDIFF('{$monthly}',trans_date) BETWEEN 31 AND 60,balance, 0)), 2) '31-60',
+					ROUND(SUM(IF(DATEDIFF('{$monthly}',trans_date) BETWEEN 61 AND 90,balance, 0)), 2) '61-90',
+					ROUND(SUM(IF(DATEDIFF('{$monthly}',trans_date) BETWEEN 91 AND 120,balance, 0)), 2) '91-120',
+					ROUND(SUM(IF(DATEDIFF('{$monthly}',trans_date) > 120,balance, 0)), 2) 'over_120'
+				FROM customer_ledger
+				WHERE customer_ledger.balance > '0'
+				AND customer_ledger.customer_id > '0'
+				AND customer_ledger.trans_type = 'ORDER'
+				AND customer_ledger.branch_id = '{$branch_id}' 
+				GROUP BY customer_ledger.customer_id";
+		$result = $this->db->query($sql);
+		if($result->num_rows() > 0){
+			return $result->result_array();
+		}
+	}
+
+	public function get_ap_aging($branch_id){
+		$monthly = date('Y-m-d');
+
+		$sql = "SELECT 
+					(SELECT supplier_name FROM setup_suppliers WHERE setup_suppliers.id = supplier_ledger.supplier_id) 'supplier_name',
+					ROUND(SUM(balance),2) 'total_payables',
+					ROUND(SUM(IF(DATEDIFF('{$monthly}',trans_date) <= 15,balance, 0)), 2) 'current',
+					ROUND(SUM(IF(DATEDIFF('{$monthly}',trans_date) > 15,balance, 0)), 2) 'total_arrears',
+					ROUND(SUM(IF(DATEDIFF('{$monthly}',trans_date) BETWEEN 16 AND 30,balance, 0)), 2) '16-30',
+					ROUND(SUM(IF(DATEDIFF('{$monthly}',trans_date) BETWEEN 31 AND 60,balance, 0)), 2) '31-60',
+					ROUND(SUM(IF(DATEDIFF('{$monthly}',trans_date) BETWEEN 61 AND 90,balance, 0)), 2) '61-90',
+					ROUND(SUM(IF(DATEDIFF('{$monthly}',trans_date) BETWEEN 91 AND 120,balance, 0)), 2) '91-120',
+					ROUND(SUM(IF(DATEDIFF('{$monthly}',trans_date) > 120,balance, 0)), 2) 'over_120'
+				FROM supplier_ledger
+				WHERE supplier_ledger.balance > '0'
+				AND supplier_ledger.supplier_id > '0'
+				AND supplier_ledger.trans_type = 'PURCHASE' 
+				AND supplier_ledger.branch_id = '{$branch_id}'
+				GROUP BY supplier_ledger.supplier_id";
+		$result = $this->db->query($sql);
+		if($result->num_rows() > 0){
+			return $result->result_array();
+		}
+	}
 	
 }
